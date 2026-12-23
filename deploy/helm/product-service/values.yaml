@@ -1,0 +1,36 @@
+replicaCount: 2
+
+image:
+  repository: ghcr.io/your-org/kernalkart/product-service
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 3001
+
+config:
+  PORT: "3001"
+  CORS_ORIGINS: "https://kernalkart.in"
+
+# Populate real values via External Secrets / Sealed Secrets in production
+secrets:
+  DATABASE_URL: ""
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+probes:
+  livenessPath: /health
+  readinessPath: /ready
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 8
+  targetCPUUtilizationPercentage: 65

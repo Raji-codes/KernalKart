@@ -1,0 +1,184 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    depends_on:
+      product-service:
+        condition: service_healthy
+      order-service:
+        condition: service_healthy
+    networks:
+      - kernalkart
+    restart: unless-stopped
+
+  product-service:
+    build:
+      context: ./services/product-service
+      dockerfile: Dockerfile
+    environment:
+      PORT: "3001"
+      DATABASE_URL: "postgresql://${PRODUCT_DB_USER:?set PRODUCT_DB_USER}:${PRODUCT_DB_PASSWORD:?set PRODUCT_DB_PASSWORD}@product-db:5432/products"
+      CORS_ORIGINS: "http://localhost:8080,http://localhost:3000"
+    ports:
+      - "3001:3001"
+    depends_on:
+      product-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3001/health || exit 1"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+    networks:
+      - kernalkart
+    restart: unless-stopped
+
+  order-service:
+    build:
+      context: ./services/order-service
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: "postgresql://${ORDER_DB_USER:?set ORDER_DB_USER}:${ORDER_DB_PASSWORD:?set ORDER_DB_PASSWORD}@order-db:5432/orders"
+      RABBITMQ_URL: "amqp://${RABBITMQ_USER:?set RABBITMQ_USER}:${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD}@rabbitmq:5672/"
+      PRODUCT_SERVICE_URL: "http://product-service:3001"
+      CORS_ORIGINS: "http://localhost:8080,http://localhost:3000"
+    ports:
+      - "8001:8001"
+    depends_on:
+      order-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      product-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health')\""]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+    networks:
+      - kernalkart
+    restart: unless-stopped
+
+  notification-service:
+    build:
+      context: ./services/notification-service
+      dockerfile: Dockerfile
+    environment:
+      PORT: "8002"
+      DATABASE_URL: "postgresql://${ORDER_DB_USER:?set ORDER_DB_USER}:${ORDER_DB_PASSWORD:?set ORDER_DB_PASSWORD}@order-db:5432/orders"
+      RABBITMQ_URL: "amqp://${RABBITMQ_USER:?set RABBITMQ_USER}:${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD}@rabbitmq:5672/"
+      MAX_RETRIES: "3"
+    ports:
+      - "8002:8002"
+    depends_on:
+      order-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/health')\""]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+    networks:
+      - kernalkart
+    restart: unless-stopped
+
+  product-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: products
+      POSTGRES_USER: "${PRODUCT_DB_USER:?set PRODUCT_DB_USER}"
+      POSTGRES_PASSWORD: "${PRODUCT_DB_PASSWORD:?set PRODUCT_DB_PASSWORD}"
+    volumes:
+      - product-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d products"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - kernalkart
+
+  order-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: orders
+      POSTGRES_USER: "${ORDER_DB_USER:?set ORDER_DB_USER}"
+      POSTGRES_PASSWORD: "${ORDER_DB_PASSWORD:?set ORDER_DB_PASSWORD}"
+    volumes:
+      - order-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d orders"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - kernalkart
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: "${RABBITMQ_USER:?set RABBITMQ_USER}"
+      RABBITMQ_DEFAULT_PASS: "${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD}"
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - kernalkart
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+    volumes:
+      - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+    ports:
+      - "9090:9090"
+    networks:
+      - kernalkart
+
+  grafana:
+    image: grafana/grafana:11.3.1
+    environment:
+      GF_SECURITY_ADMIN_USER: "${GRAFANA_ADMIN_USER:?set GRAFANA_ADMIN_USER}"
+      GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD}"
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+    networks:
+      - kernalkart
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.63.0
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "16686:16686"
+      - "4317:4317"
+      - "4318:4318"
+    networks:
+      - kernalkart
+
+networks:
+  kernalkart:
+    driver: bridge
+
+volumes:
+  product-db-data:
+  order-db-data:

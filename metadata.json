@@ -1,0 +1,6 @@
+{
+  "name": "MeshMart",
+  "description": "Cloud-native, event-driven microservices e-commerce platform with live system health, queue resilience demo, Kubernetes Helm charts, Argo CD GitOps, CI/CD security workflows, and observability.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

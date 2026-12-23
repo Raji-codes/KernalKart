@@ -1,0 +1,83 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kernalkart-platform
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/your-org/kernalkart.git
+    targetRevision: main
+    path: deploy/helm/product-service
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kernalkart
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kernalkart-order-service
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/your-org/kernalkart.git
+    targetRevision: main
+    path: deploy/helm/order-service
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kernalkart
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kernalkart-notification-service
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/your-org/kernalkart.git
+    targetRevision: main
+    path: deploy/helm/notification-service
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kernalkart
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kernalkart-frontend
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/your-org/kernalkart.git
+    targetRevision: main
+    path: deploy/helm/frontend
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kernalkart
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

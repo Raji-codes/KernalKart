@@ -1,0 +1,36 @@
+replicaCount: 2
+
+image:
+  repository: ghcr.io/your-org/kernalkart/notification-service
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8002
+
+config:
+  PORT: "8002"
+  MAX_RETRIES: "3"
+
+secrets:
+  DATABASE_URL: ""
+  RABBITMQ_URL: ""
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 400m
+    memory: 384Mi
+
+probes:
+  livenessPath: /health
+  readinessPath: /ready
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 65

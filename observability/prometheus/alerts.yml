@@ -1,0 +1,49 @@
+groups:
+  - name: kernalkart-slo-alerts
+    rules:
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(kernalkart_http_requests_total{status=~"5.."}[5m]))
+          /
+          clamp_min(sum(rate(kernalkart_http_requests_total[5m])), 0.001) > 0.02
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High HTTP 5xx error rate (> 2%)"
+          description: "Combined service error rate exceeded 2% over the last 5 minutes."
+
+      - alert: HighP95Latency
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum(rate(kernalkart_http_request_duration_seconds_bucket[5m])) by (le, service)
+          ) > 0.3
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "p95 latency above 300ms on {{ $labels.service }}"
+          description: "{{ $labels.service }} p95 request latency has remained above 300ms for 3 minutes."
+
+      - alert: FrequentPodRestarts
+        expr: |
+          increase(kube_pod_container_status_restarts_total{namespace="kernalkart"}[15m]) >= 3
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Pod {{ $labels.pod }} restarted repeatedly"
+          description: "Container {{ $labels.container }} restarted 3+ times in the last 15 minutes."
+
+      - alert: RabbitMQDeadLetterMessages
+        expr: |
+          sum(kernalkart_notifications_dlq_total) > 0
+          or
+          sum(rabbitmq_queue_messages{queue="order.created.dlq"}) > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Dead-Letter Queue contains failed messages"
+          description: "order.created.dlq has unacknowledged messages requiring inspection and redrive."
