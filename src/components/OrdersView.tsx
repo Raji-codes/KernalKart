@@ -11,6 +11,7 @@ interface OrdersViewProps {
 function statusClass(status: OrderStatus): string {
   switch (status) {
     case 'Delivered':
+    case 'Confirmed':
       return 'text-[#16A34A]';
     case 'Shipped':
       return 'text-[#2563EB]';

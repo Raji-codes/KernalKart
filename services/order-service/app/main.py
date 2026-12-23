@@ -85,9 +85,27 @@ async def init_db() -> None:
                 total_amount NUMERIC(10, 2) NOT NULL,
                 customer_email TEXT NOT NULL,
                 status TEXT NOT NULL,
+                customer_name TEXT NOT NULL DEFAULT '',
+                phone TEXT NOT NULL DEFAULT '',
+                address TEXT NOT NULL DEFAULT '',
+                city TEXT NOT NULL DEFAULT '',
+                pin_code TEXT NOT NULL DEFAULT '',
+                gstin TEXT,
+                payment_method TEXT NOT NULL DEFAULT 'COD',
+                dispatch_hub TEXT NOT NULL DEFAULT 'Bengaluru Warehouse',
+                items JSONB NOT NULL DEFAULT '[]'::jsonb,
                 created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
                 updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             );
+            ALTER TABLE orders ADD COLUMN IF NOT EXISTS customer_name TEXT NOT NULL DEFAULT '';
+            ALTER TABLE orders ADD COLUMN IF NOT EXISTS phone TEXT NOT NULL DEFAULT '';
+            ALTER TABLE orders ADD COLUMN IF NOT EXISTS address TEXT NOT NULL DEFAULT '';
+            ALTER TABLE orders ADD COLUMN IF NOT EXISTS city TEXT NOT NULL DEFAULT '';
+            ALTER TABLE orders ADD COLUMN IF NOT EXISTS pin_code TEXT NOT NULL DEFAULT '';
+            ALTER TABLE orders ADD COLUMN IF NOT EXISTS gstin TEXT;
+            ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_method TEXT NOT NULL DEFAULT 'COD';
+            ALTER TABLE orders ADD COLUMN IF NOT EXISTS dispatch_hub TEXT NOT NULL DEFAULT 'Bengaluru Warehouse';
+            ALTER TABLE orders ADD COLUMN IF NOT EXISTS items JSONB NOT NULL DEFAULT '[]'::jsonb;
             """
         )
         log_json("info", "Connected to PostgreSQL and ensured orders table exists")
@@ -153,10 +171,23 @@ app.add_middleware(
 )
 
 
-class CreateOrderRequest(BaseModel):
+class OrderItemRequest(BaseModel):
     product_id: str = Field(..., min_length=2, max_length=80, pattern=r"^[a-z0-9-]+$")
     quantity: int = Field(default=1, ge=1, le=50)
+
+
+class CreateOrderRequest(BaseModel):
+    product_id: Optional[str] = Field(default=None, min_length=2, max_length=80, pattern=r"^[a-z0-9-]+$")
+    quantity: int = Field(default=1, ge=1, le=50)
+    items: Optional[List[OrderItemRequest]] = Field(default=None, max_length=25)
+    customer_name: str = Field(default="", max_length=120)
     customer_email: EmailStr = "orders@kernalkart.in"
+    phone: str = Field(default="", max_length=24)
+    address: str = Field(default="", max_length=300)
+    city: str = Field(default="Bengaluru", max_length=64)
+    pin_code: str = Field(default="", max_length=10)
+    gstin: Optional[str] = Field(default=None, max_length=15)
+    payment_method: str = Field(default="COD", max_length=20)
     simulate_failure: bool = False
 
 
@@ -234,38 +265,75 @@ async def create_order(payload: CreateOrderRequest, request: Request):
     if traceparent:
         headers["traceparent"] = traceparent
 
-    # 1. Validate product against product-service
+    requested_items: List[OrderItemRequest] = []
+    if payload.items and len(payload.items) > 0:
+        requested_items = payload.items
+    elif payload.product_id:
+        requested_items = [OrderItemRequest(product_id=payload.product_id, quantity=payload.quantity)]
+    else:
+        raise HTTPException(status_code=400, detail="Either items or product_id is required")
+
+    # 1. Validate every item against product-service and compute authoritative total
+    resolved_items: List[Dict[str, Any]] = []
+    total_amount = 0.0
     async with httpx.AsyncClient(timeout=3.0) as client:
-        try:
-            product_res = await client.get(
-                f"{PRODUCT_SERVICE_URL}/api/products/{payload.product_id}",
-                headers=headers,
+        for req_item in requested_items:
+            try:
+                product_res = await client.get(
+                    f"{PRODUCT_SERVICE_URL}/api/products/{req_item.product_id}",
+                    headers=headers,
+                )
+            except httpx.HTTPError as exc:
+                log_json("error", "Failed to reach product-service", correlation_id=correlation_id, error=str(exc))
+                raise HTTPException(status_code=503, detail="Product service unavailable")
+
+            if product_res.status_code == 404:
+                raise HTTPException(status_code=404, detail=f"Product not found: {req_item.product_id}")
+            if product_res.status_code >= 400:
+                raise HTTPException(status_code=502, detail="Product lookup failed")
+
+            product = product_res.json()
+            unit_price = float(product["price"])
+            total_amount += unit_price * req_item.quantity
+            resolved_items.append(
+                {
+                    "product_id": product["id"],
+                    "sku": product["sku"],
+                    "name": product["name"],
+                    "unit_price": unit_price,
+                    "quantity": req_item.quantity,
+                    "image_url": product.get("image_url") or product.get("imageUrl"),
+                    "schematic_type": product.get("schematic_type") or product.get("schematicType"),
+                }
             )
-        except httpx.HTTPError as exc:
-            log_json("error", "Failed to reach product-service", correlation_id=correlation_id, error=str(exc))
-            raise HTTPException(status_code=503, detail="Product service unavailable")
 
-    if product_res.status_code == 404:
-        raise HTTPException(status_code=404, detail="Product not found")
-    if product_res.status_code >= 400:
-        raise HTTPException(status_code=502, detail="Product lookup failed")
-
-    product = product_res.json()
-    unit_price = float(product["price"])
-    total_amount = round(unit_price * payload.quantity, 2)
-    order_id = f"ORD-{uuid.uuid4().hex[:6].upper()}"
+    total_amount = round(total_amount, 2)
+    first_item = resolved_items[0]
+    west_cities = {"Mumbai", "Pune", "Ahmedabad"}
+    dispatch_hub = "Mumbai Fulfillment Centre" if payload.city in west_cities else "Bengaluru Warehouse"
+    order_id = f"KK-{uuid.uuid4().hex[:6].upper()}"
     now_iso = datetime.now(timezone.utc).isoformat()
+    payment_method = "COD"
 
     order = {
         "id": order_id,
         "correlation_id": correlation_id,
-        "product_id": product["id"],
-        "product_name": product["name"],
-        "sku": product["sku"],
-        "quantity": payload.quantity,
-        "unit_price": unit_price,
+        "product_id": first_item["product_id"],
+        "product_name": first_item["name"],
+        "sku": first_item["sku"],
+        "quantity": sum(item["quantity"] for item in resolved_items),
+        "unit_price": first_item["unit_price"],
         "total_amount": total_amount,
+        "customer_name": payload.customer_name.strip(),
         "customer_email": str(payload.customer_email),
+        "phone": payload.phone.strip(),
+        "address": payload.address.strip(),
+        "city": payload.city.strip() or "Bengaluru",
+        "pin_code": payload.pin_code.strip(),
+        "gstin": payload.gstin.strip().upper() if payload.gstin else None,
+        "payment_method": payment_method,
+        "dispatch_hub": dispatch_hub,
+        "items": resolved_items,
         "status": "PENDING",
         "created_at": now_iso,
         "updated_at": now_iso,
@@ -278,8 +346,10 @@ async def create_order(payload: CreateOrderRequest, request: Request):
                 """
                 INSERT INTO orders (
                     id, correlation_id, product_id, product_name, sku,
-                    quantity, unit_price, total_amount, customer_email, status
-                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    quantity, unit_price, total_amount, customer_email, status,
+                    customer_name, phone, address, city, pin_code, gstin,
+                    payment_method, dispatch_hub, items
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::jsonb)
                 """,
                 (
                     order["id"],
@@ -292,6 +362,15 @@ async def create_order(payload: CreateOrderRequest, request: Request):
                     order["total_amount"],
                     order["customer_email"],
                     order["status"],
+                    order["customer_name"],
+                    order["phone"],
+                    order["address"],
+                    order["city"],
+                    order["pin_code"],
+                    order["gstin"],
+                    order["payment_method"],
+                    order["dispatch_hub"],
+                    json.dumps(order["items"]),
                 ),
             )
     else:
@@ -307,6 +386,7 @@ async def create_order(payload: CreateOrderRequest, request: Request):
         "quantity": order["quantity"],
         "total_amount": total_amount,
         "customer_email": order["customer_email"],
+        "items": resolved_items,
         "simulate_failure": payload.simulate_failure,
         "traceparent": traceparent,
         "timestamp": now_iso,
@@ -337,15 +417,40 @@ async def create_order(payload: CreateOrderRequest, request: Request):
     return order
 
 
+def _serialize_order_row(cols: List[str], row: Any) -> Dict[str, Any]:
+    record = dict(zip(cols, row))
+    if record.get("created_at"):
+        record["created_at"] = record["created_at"].isoformat()
+    if record.get("updated_at"):
+        record["updated_at"] = record["updated_at"].isoformat()
+    if not record.get("items"):
+        record["items"] = [
+            {
+                "product_id": record["product_id"],
+                "sku": record["sku"],
+                "name": record["product_name"],
+                "unit_price": record["unit_price"],
+                "quantity": record["quantity"],
+            }
+        ]
+    return record
+
+
+ORDER_SELECT_COLUMNS = """
+    id, correlation_id, product_id, product_name, sku,
+    quantity, unit_price::float8 AS unit_price, total_amount::float8 AS total_amount,
+    customer_email, status, customer_name, phone, address, city, pin_code,
+    gstin, payment_method, dispatch_hub, items, created_at, updated_at
+"""
+
+
 @app.get("/api/orders", response_model=List[Dict[str, Any]])
 async def list_orders():
     if db_conn and not db_conn.closed:
         async with db_conn.cursor() as cur:
             await cur.execute(
-                """
-                SELECT id, correlation_id, product_id, product_name, sku,
-                       quantity, unit_price::float8, total_amount::float8,
-                       customer_email, status, created_at, updated_at
+                f"""
+                SELECT {ORDER_SELECT_COLUMNS}
                 FROM orders
                 ORDER BY created_at DESC
                 LIMIT 100
@@ -353,14 +458,7 @@ async def list_orders():
             )
             rows = await cur.fetchall()
             cols = [desc.name for desc in cur.description]
-            return [
-                {
-                    **dict(zip(cols, row)),
-                    "created_at": row[10].isoformat() if row[10] else None,
-                    "updated_at": row[11].isoformat() if row[11] else None,
-                }
-                for row in rows
-            ]
+            return [_serialize_order_row(cols, row) for row in rows]
     return list(reversed(list(memory_orders.values())))
 
 
@@ -369,10 +467,8 @@ async def get_order(order_id: str):
     if db_conn and not db_conn.closed:
         async with db_conn.cursor() as cur:
             await cur.execute(
-                """
-                SELECT id, correlation_id, product_id, product_name, sku,
-                       quantity, unit_price::float8, total_amount::float8,
-                       customer_email, status, created_at, updated_at
+                f"""
+                SELECT {ORDER_SELECT_COLUMNS}
                 FROM orders
                 WHERE id = %s
                 """,
@@ -382,11 +478,7 @@ async def get_order(order_id: str):
             if not row:
                 raise HTTPException(status_code=404, detail="Order not found")
             cols = [desc.name for desc in cur.description]
-            return {
-                **dict(zip(cols, row)),
-                "created_at": row[10].isoformat() if row[10] else None,
-                "updated_at": row[11].isoformat() if row[11] else None,
-            }
+            return _serialize_order_row(cols, row)
     order = memory_orders.get(order_id)
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")

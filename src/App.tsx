@@ -18,6 +18,7 @@ import { AdminConsoleView } from './components/AdminConsoleView';
 import { ProductDrawer } from './components/ProductDrawer';
 import { BagDrawer, CheckoutFormData } from './components/BagDrawer';
 import { SearchBar } from './components/SearchBar';
+import { createOrder, fetchOrders, fetchProducts } from './lib/api';
 
 const CART_STORAGE_KEY = 'kernelkart_bag_v1';
 const ORDERS_STORAGE_KEY = 'kernelkart_orders_v1';
@@ -81,11 +82,75 @@ export default function App() {
   const [activePage, setActivePage] = useState<ActivePage>(() => getPageFromHash());
   const [shopCategory, setShopCategory] = useState<ProductCategory>('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const [products, setProducts] = useState<Product[]>(STORE_PRODUCTS);
   const [cart, setCart] = useState<CartItem[]>(() => loadStoredCart());
   const [orders, setOrders] = useState<CustomerOrder[]>(() => loadStoredOrders());
   const [profile, setProfile] = useState<CustomerProfile>(() => loadStoredProfile());
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
+
+  // Hydrate catalog from /api/products (keeps bundled catalog as instant fallback)
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchProducts(controller.signal)
+      .then((liveProducts) => {
+        if (!controller.signal.aborted && liveProducts.length > 0) {
+          setProducts(liveProducts);
+        }
+      })
+      .catch(() => {
+        // Keep initial storefront catalog if API is temporarily unreachable
+      });
+    return () => controller.abort();
+  }, []);
+
+  // Merge server orders into state (server status wins for matching IDs)
+  const mergeServerOrders = (serverOrders: CustomerOrder[]) => {
+    if (serverOrders.length === 0) return;
+    setOrders((prev) => {
+      const serverById = new Map(serverOrders.map((order) => [order.id, order]));
+      const updatedLocal = prev.map((local) => {
+        const remote = serverById.get(local.id);
+        if (!remote) return local;
+        serverById.delete(local.id);
+        return {
+          ...local,
+          status: remote.status,
+          totalAmount: remote.totalAmount || local.totalAmount,
+          subtotal: remote.subtotal || local.subtotal,
+          dispatchHub: remote.dispatchHub || local.dispatchHub,
+          estimatedDelivery: remote.estimatedDelivery || local.estimatedDelivery,
+        };
+      });
+      const newRemote = Array.from(serverById.values());
+      return [...newRemote, ...updatedLocal];
+    });
+  };
+
+  // Initial sync of placed orders from /api/orders
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchOrders(controller.signal)
+      .then((serverOrders) => {
+        if (!controller.signal.aborted) {
+          mergeServerOrders(serverOrders);
+        }
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, []);
+
+  // Poll /api/orders while any order is still awaiting confirmation
+  const hasPendingOrders = orders.some((order) => order.status === 'Order Placed');
+  useEffect(() => {
+    if (!hasPendingOrders) return;
+    const timer = window.setInterval(() => {
+      fetchOrders()
+        .then(mergeServerOrders)
+        .catch(() => undefined);
+    }, 3500);
+    return () => window.clearInterval(timer);
+  }, [hasPendingOrders]);
 
   // Sync URL hash navigation cleanly (including separate #/admin route)
   useEffect(() => {
@@ -161,18 +226,12 @@ export default function App() {
     setCart((prev) => prev.filter((item) => item.product.id !== productId));
   };
 
-  const handlePlaceOrder = (form: CheckoutFormData): CustomerOrder => {
-    const subtotal = cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
-    const nextNumber = 1043 + Math.max(0, orders.length - INITIAL_ORDERS.length);
-    const westCities = new Set(['Mumbai', 'Pune', 'Ahmedabad']);
-    const dispatchHub = westCities.has(form.city)
-      ? 'Mumbai Fulfillment Centre'
-      : 'Bengaluru Warehouse';
-
-    const order: CustomerOrder = {
-      id: `KK-${nextNumber}`,
-      createdAt: new Date().toISOString(),
-      status: 'Order Placed',
+  const handlePlaceOrder = async (form: CheckoutFormData): Promise<CustomerOrder> => {
+    const order = await createOrder({
+      items: cart.map(({ product, quantity }) => ({
+        productId: product.id,
+        quantity,
+      })),
       customerName: form.customerName,
       customerEmail: form.customerEmail,
       phone: form.phone,
@@ -181,36 +240,9 @@ export default function App() {
       pinCode: form.pinCode,
       gstin: form.gstin,
       paymentMethod: form.paymentMethod,
-      items: cart.map(({ product, quantity }) => ({
-        productId: product.id,
-        sku: product.sku,
-        name: product.name,
-        unitPrice: product.price,
-        quantity,
-        imageUrl: product.imageUrl,
-        schematicType: product.schematicType,
-      })),
-      subtotal,
-      shippingFee: 0,
-      totalAmount: subtotal,
-      dispatchHub,
-      estimatedDelivery: 'Confirmed after order review',
-    };
+    });
 
-    // Forward order event to backend API without blocking the customer receipt
-    fetch('/api/orders', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        orderId: order.id,
-        items: order.items,
-        city: order.city,
-        paymentMethod: order.paymentMethod,
-        totalAmount: order.totalAmount,
-      }),
-    }).catch(() => undefined);
-
-    setOrders((prev) => [order, ...prev]);
+    setOrders((prev) => [order, ...prev.filter((existing) => existing.id !== order.id)]);
     setCart([]);
     return order;
   };
@@ -280,7 +312,7 @@ export default function App() {
           {/* Zone 3: Search Bar (desktop) & Cart Action */}
           <div className="flex items-center gap-3 shrink-0">
             <SearchBar
-              products={STORE_PRODUCTS}
+              products={products}
               value={searchQuery}
               onChange={setSearchQuery}
               onSelectProduct={setSelectedProduct}
@@ -301,7 +333,7 @@ export default function App() {
         {/* Tablet & Mobile Product Search Bar */}
         <div className="lg:hidden border-t border-slate-100 px-4 sm:px-6 py-2 bg-white">
           <SearchBar
-            products={STORE_PRODUCTS}
+            products={products}
             value={searchQuery}
             onChange={setSearchQuery}
             onSelectProduct={setSelectedProduct}
@@ -336,7 +368,7 @@ export default function App() {
       <main className="flex-1 max-w-[1280px] w-full mx-auto px-6 pt-8">
         {activePage === 'home' && (
           <StorefrontView
-            products={STORE_PRODUCTS}
+            products={products}
             onAddToCart={(product) => handleAddToCart(product, 1)}
             onSelectProduct={setSelectedProduct}
             onOpenShop={openShopWithCategory}
@@ -345,7 +377,7 @@ export default function App() {
 
         {activePage === 'shop' && (
           <ShopView
-            products={STORE_PRODUCTS}
+            products={products}
             initialCategory={shopCategory}
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
@@ -357,7 +389,7 @@ export default function App() {
 
         {activePage === 'categories' && (
           <CategoriesView
-            products={STORE_PRODUCTS}
+            products={products}
             onOpenCategory={(cat) => openShopWithCategory(cat)}
           />
         )}

@@ -21,17 +21,166 @@ interface ServerProduct {
   price: number;
   stock: number;
   tagline: string;
+  summary: string;
+  specs: string[];
+  warranty: string;
+  imageUrl?: string;
+  schematicType?: 'ups' | 'compute';
 }
 
 const SERVER_PRODUCTS: ServerProduct[] = [
-  { id: 'prod-edge-gateway-x1', sku: 'KK-NET-01', name: 'Edge Gateway X1', category: 'Networking', price: 34999, stock: 18, tagline: 'Fanless dual-10GbE aluminum router' },
-  { id: 'prod-nvme-array-4tb', sku: 'KK-STR-04', name: 'Vault NVMe Array 4TB', category: 'Storage', price: 28999, stock: 24, tagline: '4-bay USB4 external SSD enclosure' },
-  { id: 'prod-mech-keyboard-65', sku: 'KK-PER-65', name: 'Tactile Key 65 Mechanical', category: 'Peripherals', price: 16499, stock: 32, tagline: 'Gasket-mount 65% aluminum keyboard' },
-  { id: 'prod-usb4-dock-pro', sku: 'KK-PER-08', name: 'Caldera USB4 Dock Pro', category: 'Peripherals', price: 22999, stock: 15, tagline: 'Single-cable 96W workstation dock' },
-  { id: 'prod-poe-switch-16', sku: 'KK-NET-16', name: 'RackSwitch 16 PoE+', category: 'Networking', price: 44999, stock: 9, tagline: '16-port managed 2.5GbE PoE+ switch' },
-  { id: 'prod-anc-headset-studio', sku: 'KK-AUD-02', name: 'Pulse Studio Wireless', category: 'Audio', price: 24999, stock: 21, tagline: 'Reference wireless ANC headphones' },
-  { id: 'prod-ups-battery-1500', sku: 'KK-PWR-15', name: 'GridGuard 1500VA UPS', category: 'Power', price: 31999, stock: 11, tagline: 'Pure sine-wave 230V backup unit' },
-  { id: 'prod-mini-compute-node', sku: 'KK-CMP-07', name: 'ClusterNode Mini i7', category: 'Compute', price: 64999, stock: 7, tagline: 'Compact 14-core desktop workstation' },
+  {
+    id: 'prod-edge-gateway-x1',
+    sku: 'KK-NET-01',
+    name: 'Edge Gateway X1',
+    category: 'Networking',
+    price: 34999,
+    stock: 18,
+    tagline: 'Fanless dual-10GbE aluminum router',
+    summary:
+      'Engineered in a silent CNC-machined aluminum enclosure with dual 10GbE SFP+ uplinks and built-in VPN acceleration for home offices, studios, and high-speed fiber connections.',
+    specs: [
+      '2x 10GbE SFP+ & 4x 2.5GbE RJ45 ports',
+      'ARM Neoverse 8-core networking processor',
+      'Silent fanless thermal housing',
+      'Dual redundant power input (BIS certified)',
+    ],
+    warranty: '2-Year Official Warranty',
+    imageUrl: '/src/assets/images/product_edge_gateway_1798019652451.jpg',
+  },
+  {
+    id: 'prod-nvme-array-4tb',
+    sku: 'KK-STR-04',
+    name: 'Vault NVMe Array 4TB',
+    category: 'Storage',
+    price: 28999,
+    stock: 24,
+    tagline: '4-bay USB4 external SSD enclosure',
+    summary:
+      'Four-bay PCIe 4.0 NVMe storage enclosure built with passive machined cooling fins for quiet, sustained read/write speeds during 4K/8K editing and daily backups.',
+    specs: [
+      '4x M.2 2280 NVMe bays',
+      'USB4 40Gbps host connectivity',
+      'Hardware RAID 0 / 1 / 5 / 10 support',
+      'Brushed aluminum heatsink chassis',
+    ],
+    warranty: '2-Year Official Warranty',
+    imageUrl: '/src/assets/images/product_nvme_array_1798019653817.jpg',
+  },
+  {
+    id: 'prod-mech-keyboard-65',
+    sku: 'KK-PER-65',
+    name: 'Tactile Key 65 Mechanical',
+    category: 'Peripherals',
+    price: 16499,
+    stock: 32,
+    tagline: 'Gasket-mount 65% aluminum keyboard',
+    summary:
+      'Machined from bead-blasted slate aluminum with smooth factory-lubed tactile switches, sound-dampening gasket mount, and full key remapping support.',
+    specs: [
+      'CNC 6063 anodized aluminum case',
+      'Hot-swappable 5-pin tactile switches',
+      'PBT dye-sub keycaps in slate & charcoal',
+      'Detachable braided coiled USB-C cable',
+    ],
+    warranty: '1-Year Official Warranty',
+    imageUrl: '/src/assets/images/product_mech_keyboard_1798019654100.jpg',
+  },
+  {
+    id: 'prod-usb4-dock-pro',
+    sku: 'KK-PER-08',
+    name: 'Caldera USB4 Dock Pro',
+    category: 'Peripherals',
+    price: 22999,
+    stock: 15,
+    tagline: 'Single-cable 96W workstation dock',
+    summary:
+      'Streamline your laptop desk setup with one chamfered silver aluminum hub delivering 96W charging, dual 4K60 external displays, and high-speed SD UHS-II card slots.',
+    specs: [
+      '96W USB Power Delivery pass-through',
+      '2x Thunderbolt / USB4 downstream ports',
+      'Dual 4K 60Hz display output',
+      'SD UHS-II & MicroSD card readers',
+    ],
+    warranty: '1-Year Official Warranty',
+    imageUrl: '/src/assets/images/product_usb4_dock_1798019653792.jpg',
+  },
+  {
+    id: 'prod-poe-switch-16',
+    sku: 'KK-NET-16',
+    name: 'RackSwitch 16 PoE+',
+    category: 'Networking',
+    price: 44999,
+    stock: 9,
+    tagline: '16-port managed 2.5GbE PoE+ switch',
+    summary:
+      'Compact 1U satin steel managed switch engineered for creators, small studios, and smart homes running Wi-Fi access points, IP cameras, and NAS workstations.',
+    specs: [
+      '16x 2.5GbE PoE+ ports (802.3at)',
+      '4x 10G SFP+ fiber uplinks',
+      '240W total PoE power budget',
+      'Rack ears & desk feet included',
+    ],
+    warranty: '2-Year Official Warranty',
+    imageUrl: '/src/assets/images/product_poe_switch_1798019655432.jpg',
+  },
+  {
+    id: 'prod-anc-headset-studio',
+    sku: 'KK-AUD-02',
+    name: 'Pulse Studio Wireless',
+    category: 'Audio',
+    price: 24999,
+    stock: 21,
+    tagline: 'Reference wireless ANC headphones',
+    summary:
+      'Balanced studio acoustics meet all-day comfort. Brushed titanium hinges, plush memory-foam earcups, adaptive noise cancellation, and 38 hours of battery life.',
+    specs: [
+      '45mm dynamic neodymium drivers',
+      'Up to 38 hours playback + USB-C audio',
+      'Adaptive hybrid noise cancellation',
+      'Dual-beamforming voice isolation mics',
+    ],
+    warranty: '1-Year Official Warranty',
+    imageUrl: '/src/assets/images/product_anc_headset_1798019655735.jpg',
+  },
+  {
+    id: 'prod-ups-battery-1500',
+    sku: 'KK-PWR-15',
+    name: 'GridGuard 1500VA UPS',
+    category: 'Power',
+    price: 31999,
+    stock: 11,
+    tagline: 'Pure sine-wave 230V backup unit',
+    summary:
+      'Keep your workstation, Wi-Fi router, and storage drives safe through power cuts and voltage fluctuations with pure sine-wave backup designed for 230V Indian sockets.',
+    specs: [
+      '1500VA / 1000W pure sine-wave output',
+      '8x Indian surge & battery outlets',
+      'Automatic voltage regulation (230V)',
+      'Front LCD load & runtime display',
+    ],
+    warranty: '2-Year Warranty (1-Year Battery)',
+    schematicType: 'ups',
+  },
+  {
+    id: 'prod-mini-compute-node',
+    sku: 'KK-CMP-07',
+    name: 'ClusterNode Mini i7',
+    category: 'Compute',
+    price: 64999,
+    stock: 7,
+    tagline: 'Compact 14-core desktop workstation',
+    summary:
+      'Desktop-class performance in a sleek compact footprint featuring 64GB DDR5 memory, dual PCIe 4.0 SSD slots, and dual 2.5GbE ports for software, media, and studio tasks.',
+    specs: [
+      '14-core mobile workstation processor',
+      '64GB DDR5 memory (expandable)',
+      'Dual M.2 NVMe Gen4 storage slots',
+      'Dual 2.5GbE Ethernet & USB4 ports',
+    ],
+    warranty: '2-Year Official Warranty',
+    schematicType: 'compute',
+  },
 ];
 
 type EventStatus = 'PENDING' | 'RETRYING' | 'CONFIRMED' | 'DLQ';
@@ -69,6 +218,38 @@ interface TrackedOrderEvent {
   lastError?: string;
 }
 
+interface StoredOrderItem {
+  productId: string;
+  sku: string;
+  name: string;
+  unitPrice: number;
+  quantity: number;
+  imageUrl?: string;
+  schematicType?: 'ups' | 'compute';
+}
+
+interface StoredCustomerOrder {
+  id: string;
+  correlationId: string;
+  createdAt: string;
+  updatedAt: string;
+  status: EventStatus;
+  customerName: string;
+  customerEmail: string;
+  phone: string;
+  address: string;
+  city: string;
+  pinCode: string;
+  gstin?: string;
+  paymentMethod: 'COD';
+  items: StoredOrderItem[];
+  subtotal: number;
+  shippingFee: number;
+  totalAmount: number;
+  dispatchHub: string;
+  estimatedDelivery: string;
+}
+
 const state = {
   workerRunning: true,
   requestsTotal: 0,
@@ -81,6 +262,7 @@ const state = {
   retryQueue: [] as QueueItem[],
   dlq: [] as QueueItem[],
   events: [] as TrackedOrderEvent[],
+  orders: [] as StoredCustomerOrder[],
   logs: [] as ServerLogEntry[],
 };
 
@@ -97,13 +279,14 @@ function pushLog(entry: Omit<ServerLogEntry, 'id' | 'timestamp'>): void {
 
 function enqueueOrderEvent(opts: {
   id: string;
+  correlationId?: string;
   productName: string;
   totalAmount: number;
   city: string;
   paymentMethod: string;
   poison?: boolean;
 }): TrackedOrderEvent {
-  const correlationId = `corr-${crypto.randomBytes(4).toString('hex')}`;
+  const correlationId = opts.correlationId || `corr-${crypto.randomBytes(4).toString('hex')}`;
   const poison = Boolean(opts.poison);
   const event: TrackedOrderEvent = {
     id: opts.id,
@@ -183,6 +366,7 @@ const workerTimer = setInterval(() => {
   const [msg] = state.mainQueue.splice(dueIdx, 1);
   const attempt = msg.attempts + 1;
   const order = state.events.find((e) => e.id === msg.orderId);
+  const customerOrder = state.orders.find((o) => o.id === msg.orderId);
 
   if (msg.poison && attempt <= 3) {
     if (attempt < 3) {
@@ -192,6 +376,10 @@ const workerTimer = setInterval(() => {
         order.status = 'RETRYING';
         order.attempts = attempt;
         order.lastError = `SMTP timeout on attempt ${attempt}/3`;
+      }
+      if (customerOrder) {
+        customerOrder.status = 'RETRYING';
+        customerOrder.updatedAt = new Date().toISOString();
       }
       state.errorsTotal += 1;
       pushLog({
@@ -208,6 +396,10 @@ const workerTimer = setInterval(() => {
         order.attempts = attempt;
         order.lastError = 'Exhausted 3 retries — parked in order.created.dlq';
       }
+      if (customerOrder) {
+        customerOrder.status = 'DLQ';
+        customerOrder.updatedAt = new Date().toISOString();
+      }
       state.errorsTotal += 1;
       state.dlqMessagesTotal += 1;
       pushLog({
@@ -223,6 +415,10 @@ const workerTimer = setInterval(() => {
       order.status = 'CONFIRMED';
       order.attempts = attempt;
       order.lastError = undefined;
+    }
+    if (customerOrder) {
+      customerOrder.status = 'CONFIRMED';
+      customerOrder.updatedAt = new Date().toISOString();
     }
     state.ordersConfirmedTotal += 1;
     state.latencySamplesMs.push(140 + Math.floor(Math.random() * 95));
@@ -365,29 +561,147 @@ async function createApp() {
     res.json(found);
   });
 
-  app.post('/api/orders', (req, res) => {
-    const { orderId, items, city, paymentMethod, totalAmount } = req.body ?? {};
-    const firstProductName =
-      Array.isArray(items) && items.length > 0 && typeof items[0]?.name === 'string'
-        ? items[0].name
-        : 'Tech Gadget';
-    const safeAmount = Number.isFinite(Number(totalAmount)) ? Number(totalAmount) : 0;
-    const safeCity = typeof city === 'string' ? city.slice(0, 48) : 'Bengaluru';
-    const safePayment = typeof paymentMethod === 'string' ? paymentMethod.slice(0, 20) : 'COD';
-    const safeId =
-      typeof orderId === 'string' && /^KK-\d{3,8}$/.test(orderId)
-        ? orderId
-        : `KK-${1043 + state.ordersPlacedTotal}`;
+  app.get('/api/orders', (_req, res) => {
+    res.json(state.orders.slice(0, 100));
+  });
 
-    const tracked = enqueueOrderEvent({
-      id: safeId,
-      productName: firstProductName.slice(0, 100),
-      totalAmount: safeAmount,
-      city: safeCity,
-      paymentMethod: safePayment,
-      poison: false,
+  app.get('/api/orders/:id', (req, res) => {
+    const found = state.orders.find((o) => o.id === req.params.id);
+    if (!found) {
+      res.status(404).json({ error: 'Order not found' });
+      return;
+    }
+    res.json(found);
+  });
+
+  app.post('/api/orders', (req, res) => {
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const rawItems = Array.isArray(body.items) ? body.items : null;
+    const singleProductId = typeof body.product_id === 'string' ? body.product_id : null;
+
+    const requested: Array<{ productId: string; quantity: number }> = [];
+    if (rawItems && rawItems.length > 0) {
+      for (const entry of rawItems.slice(0, 25)) {
+        const obj = (entry ?? {}) as Record<string, unknown>;
+        const productId =
+          typeof obj.product_id === 'string'
+            ? obj.product_id
+            : typeof obj.productId === 'string'
+              ? obj.productId
+              : '';
+        const qty = Math.floor(Number(obj.quantity ?? 1));
+        if (!productId || !Number.isFinite(qty) || qty < 1 || qty > 50) {
+          res.status(400).json({ error: 'Invalid order item payload' });
+          return;
+        }
+        requested.push({ productId, quantity: qty });
+      }
+    } else if (singleProductId) {
+      const qty = Math.floor(Number(body.quantity ?? 1));
+      if (!Number.isFinite(qty) || qty < 1 || qty > 50) {
+        res.status(400).json({ error: 'Invalid order quantity' });
+        return;
+      }
+      requested.push({ productId: singleProductId, quantity: qty });
+    } else {
+      res.status(400).json({ error: 'Please include at least one item in your order' });
+      return;
+    }
+
+    const resolvedItems: StoredOrderItem[] = [];
+    let subtotal = 0;
+    for (const item of requested) {
+      const catalogItem = SERVER_PRODUCTS.find((p) => p.id === item.productId);
+      if (!catalogItem) {
+        res.status(404).json({ error: `Product not found: ${item.productId}` });
+        return;
+      }
+      if (catalogItem.stock < item.quantity) {
+        res.status(409).json({ error: `Insufficient stock for ${catalogItem.name}` });
+        return;
+      }
+      subtotal += catalogItem.price * item.quantity;
+      resolvedItems.push({
+        productId: catalogItem.id,
+        sku: catalogItem.sku,
+        name: catalogItem.name,
+        unitPrice: catalogItem.price,
+        quantity: item.quantity,
+        imageUrl: catalogItem.imageUrl,
+        schematicType: catalogItem.schematicType,
+      });
+    }
+
+    const rawCorr = typeof req.headers['x-correlation-id'] === 'string' ? req.headers['x-correlation-id'] : '';
+    const correlationId = rawCorr && /^[a-zA-Z0-9-]{4,64}$/.test(rawCorr)
+      ? rawCorr
+      : `corr-${crypto.randomBytes(4).toString('hex')}`;
+    res.setHeader('X-Correlation-ID', correlationId);
+
+    const city = typeof body.city === 'string' && body.city.trim() ? body.city.trim().slice(0, 64) : 'Bengaluru';
+    const pinCode =
+      typeof body.pin_code === 'string'
+        ? body.pin_code.trim().slice(0, 10)
+        : typeof body.pinCode === 'string'
+          ? body.pinCode.trim().slice(0, 10)
+          : '';
+    const customerName =
+      typeof body.customer_name === 'string'
+        ? body.customer_name.trim().slice(0, 120)
+        : typeof body.customerName === 'string'
+          ? body.customerName.trim().slice(0, 120)
+          : '';
+    const customerEmail =
+      typeof body.customer_email === 'string'
+        ? body.customer_email.trim().slice(0, 160)
+        : typeof body.customerEmail === 'string'
+          ? body.customerEmail.trim().slice(0, 160)
+          : '';
+    const phone = typeof body.phone === 'string' ? body.phone.trim().slice(0, 24) : '';
+    const address = typeof body.address === 'string' ? body.address.trim().slice(0, 300) : '';
+    const gstinRaw = typeof body.gstin === 'string' ? body.gstin.trim().toUpperCase().slice(0, 15) : '';
+    const westCities = new Set(['Mumbai', 'Pune', 'Ahmedabad']);
+    const dispatchHub = westCities.has(city) ? 'Mumbai Fulfillment Centre' : 'Bengaluru Warehouse';
+    const nowIso = new Date().toISOString();
+    const orderId = `KK-${1043 + state.ordersPlacedTotal}`;
+    const poison = Boolean(body.simulate_failure);
+
+    const order: StoredCustomerOrder = {
+      id: orderId,
+      correlationId,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+      status: 'PENDING',
+      customerName,
+      customerEmail,
+      phone,
+      address,
+      city,
+      pinCode,
+      gstin: gstinRaw || undefined,
+      paymentMethod: 'COD',
+      items: resolvedItems,
+      subtotal,
+      shippingFee: 0,
+      totalAmount: subtotal,
+      dispatchHub,
+      estimatedDelivery: 'Confirmed after order review',
+    };
+
+    state.orders.unshift(order);
+    if (state.orders.length > 100) state.orders = state.orders.slice(0, 100);
+
+    enqueueOrderEvent({
+      id: order.id,
+      correlationId,
+      productName: resolvedItems[0].name,
+      totalAmount: order.totalAmount,
+      city: order.city,
+      paymentMethod: 'COD',
+      poison,
     });
-    res.status(201).json(tracked);
+
+    res.status(201).json(order);
   });
 
   // ---- Admin Auth Routes ----
@@ -542,6 +856,11 @@ async function createApp() {
           order.status = 'PENDING';
           order.attempts = 0;
           order.lastError = undefined;
+        }
+        const customerOrder = state.orders.find((o) => o.id === item.orderId);
+        if (customerOrder) {
+          customerOrder.status = 'PENDING';
+          customerOrder.updatedAt = new Date().toISOString();
         }
       });
       state.dlq = [];

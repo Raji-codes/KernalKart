@@ -27,7 +27,12 @@ export interface CartItem {
   quantity: number;
 }
 
-export type OrderStatus = 'Order Placed' | 'Preparing Dispatch' | 'Shipped' | 'Delivered';
+export type OrderStatus =
+  | 'Order Placed'
+  | 'Confirmed'
+  | 'Preparing Dispatch'
+  | 'Shipped'
+  | 'Delivered';
 
 export type PaymentMethod = 'COD';
 

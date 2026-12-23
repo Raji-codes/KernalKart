@@ -12,8 +12,12 @@ interface Product {
   category: string;
   price: number;
   stock: number;
+  tagline: string;
   summary: string;
   specs: string[];
+  warranty: string;
+  image_url?: string;
+  schematic_type?: 'ups' | 'compute';
 }
 
 const SEED_PRODUCTS: Product[] = [
@@ -24,8 +28,17 @@ const SEED_PRODUCTS: Product[] = [
     category: 'Networking',
     price: 34999,
     stock: 18,
-    summary: 'Fanless CNC aluminum edge router with dual 10GbE SFP+ uplinks and WireGuard hardware acceleration.',
-    specs: ['2x 10GbE SFP+ / 4x 2.5GbE', 'ARM Neoverse 8-Core SoC', 'Dual-power input (BIS certified)'],
+    tagline: 'Fanless dual-10GbE aluminum router',
+    summary:
+      'Engineered in a silent CNC-machined aluminum enclosure with dual 10GbE SFP+ uplinks and built-in VPN acceleration for home offices, studios, and high-speed fiber connections.',
+    specs: [
+      '2x 10GbE SFP+ & 4x 2.5GbE RJ45 ports',
+      'ARM Neoverse 8-core networking processor',
+      'Silent fanless thermal housing',
+      'Dual redundant power input (BIS certified)',
+    ],
+    warranty: '2-Year Official Warranty',
+    image_url: '/src/assets/images/product_edge_gateway_1798019652451.jpg',
   },
   {
     id: 'prod-nvme-array-4tb',
@@ -34,8 +47,17 @@ const SEED_PRODUCTS: Product[] = [
     category: 'Storage',
     price: 28999,
     stock: 24,
-    summary: 'Four-bay external PCIe 4.0 NVMe enclosure engineered with passive fin cooling for sustained sequential reads.',
-    specs: ['4x M.2 2280 NVMe Bays', 'USB4 40Gbps Host Link', 'Hardware RAID 0/1/5/10'],
+    tagline: '4-bay USB4 external SSD enclosure',
+    summary:
+      'Four-bay PCIe 4.0 NVMe storage enclosure built with passive machined cooling fins for quiet, sustained read/write speeds during 4K/8K editing and daily backups.',
+    specs: [
+      '4x M.2 2280 NVMe bays',
+      'USB4 40Gbps host connectivity',
+      'Hardware RAID 0 / 1 / 5 / 10 support',
+      'Brushed aluminum heatsink chassis',
+    ],
+    warranty: '2-Year Official Warranty',
+    image_url: '/src/assets/images/product_nvme_array_1798019653817.jpg',
   },
   {
     id: 'prod-mech-keyboard-65',
@@ -44,8 +66,17 @@ const SEED_PRODUCTS: Product[] = [
     category: 'Peripherals',
     price: 16499,
     stock: 32,
-    summary: 'Gasket-mounted 65% mechanical keyboard machined from bead-blasted slate aluminum with QMK/VIA firmware.',
-    specs: ['CNC 6063 Aluminum Chassis', 'Hot-swap Tactile Switches', 'Detachable Coiled USB-C'],
+    tagline: 'Gasket-mount 65% aluminum keyboard',
+    summary:
+      'Machined from bead-blasted slate aluminum with smooth factory-lubed tactile switches, sound-dampening gasket mount, and full key remapping support.',
+    specs: [
+      'CNC 6063 anodized aluminum case',
+      'Hot-swappable 5-pin tactile switches',
+      'PBT dye-sub keycaps in slate & charcoal',
+      'Detachable braided coiled USB-C cable',
+    ],
+    warranty: '1-Year Official Warranty',
+    image_url: '/src/assets/images/product_mech_keyboard_1798019654100.jpg',
   },
   {
     id: 'prod-usb4-dock-pro',
@@ -54,8 +85,17 @@ const SEED_PRODUCTS: Product[] = [
     category: 'Peripherals',
     price: 22999,
     stock: 15,
-    summary: 'Single-cable workstation dock delivering 96W charging, dual 4K60 display output, and UHS-II card readers.',
-    specs: ['96W Power Delivery Pass-Through', '2x Thunderbolt / USB4 Ports', 'SD UHS-II + MicroSD Slots'],
+    tagline: 'Single-cable 96W workstation dock',
+    summary:
+      'Streamline your laptop desk setup with one chamfered silver aluminum hub delivering 96W charging, dual 4K60 external displays, and high-speed SD UHS-II card slots.',
+    specs: [
+      '96W USB Power Delivery pass-through',
+      '2x Thunderbolt / USB4 downstream ports',
+      'Dual 4K 60Hz display output',
+      'SD UHS-II & MicroSD card readers',
+    ],
+    warranty: '1-Year Official Warranty',
+    image_url: '/src/assets/images/product_usb4_dock_1798019653792.jpg',
   },
   {
     id: 'prod-poe-switch-16',
@@ -64,8 +104,17 @@ const SEED_PRODUCTS: Product[] = [
     category: 'Networking',
     price: 44999,
     stock: 9,
-    summary: 'Managed 1U rackmount L2/L3 PoE+ switch with 240W total power budget and four 10G SFP+ fiber uplinks.',
-    specs: ['16x 2.5GbE PoE+ (802.3at)', '4x 10G SFP+ Fiber Uplinks', '240W Active Thermal Budget'],
+    tagline: '16-port managed 2.5GbE PoE+ switch',
+    summary:
+      'Compact 1U satin steel managed switch engineered for creators, small studios, and smart homes running Wi-Fi access points, IP cameras, and NAS workstations.',
+    specs: [
+      '16x 2.5GbE PoE+ ports (802.3at)',
+      '4x 10G SFP+ fiber uplinks',
+      '240W total PoE power budget',
+      'Rack ears & desk feet included',
+    ],
+    warranty: '2-Year Official Warranty',
+    image_url: '/src/assets/images/product_poe_switch_1798019655432.jpg',
   },
   {
     id: 'prod-anc-headset-studio',
@@ -74,8 +123,17 @@ const SEED_PRODUCTS: Product[] = [
     category: 'Audio',
     price: 24999,
     stock: 21,
-    summary: 'Reference-tuned closed-back wireless headphones with titanium hinges and dual-beamforming boomless mics.',
-    specs: ['45mm Dynamic Neodymium Drivers', '38h Battery with USB-C Audio', 'Adaptive Hybrid Noise Control'],
+    tagline: 'Reference wireless ANC headphones',
+    summary:
+      'Balanced studio acoustics meet all-day comfort. Brushed titanium hinges, plush memory-foam earcups, adaptive noise cancellation, and 38 hours of battery life.',
+    specs: [
+      '45mm dynamic neodymium drivers',
+      'Up to 38 hours playback + USB-C audio',
+      'Adaptive hybrid noise cancellation',
+      'Dual-beamforming voice isolation mics',
+    ],
+    warranty: '1-Year Official Warranty',
+    image_url: '/src/assets/images/product_anc_headset_1798019655735.jpg',
   },
   {
     id: 'prod-ups-battery-1500',
@@ -84,8 +142,17 @@ const SEED_PRODUCTS: Product[] = [
     category: 'Power',
     price: 31999,
     stock: 11,
-    summary: 'Pure sine-wave uninterruptible power supply tuned for 230V Indian grids with SNMP monitoring.',
-    specs: ['1500VA / 1000W (230V Indian Plugs)', '8x Surge + Battery Outlets', 'NUT & Prometheus Exporter'],
+    tagline: 'Pure sine-wave 230V backup unit',
+    summary:
+      'Keep your workstation, Wi-Fi router, and storage drives safe through power cuts and voltage fluctuations with pure sine-wave backup designed for 230V Indian sockets.',
+    specs: [
+      '1500VA / 1000W pure sine-wave output',
+      '8x Indian surge & battery outlets',
+      'Automatic voltage regulation (230V)',
+      'Front LCD load & runtime display',
+    ],
+    warranty: '2-Year Warranty (1-Year Battery)',
+    schematic_type: 'ups',
   },
   {
     id: 'prod-mini-compute-node',
@@ -94,8 +161,17 @@ const SEED_PRODUCTS: Product[] = [
     category: 'Compute',
     price: 64999,
     stock: 7,
-    summary: 'Compact homelab Kubernetes node prepped for k3s and Proxmox with dual 2.5GbE NICs and ECC memory support.',
-    specs: ['14-Core Mobile Workstation CPU', '64GB DDR5 / Dual M.2 Gen4', 'Dual 2.5GbE + IPMI Console'],
+    tagline: 'Compact 14-core desktop workstation',
+    summary:
+      'Desktop-class performance in a sleek compact footprint featuring 64GB DDR5 memory, dual PCIe 4.0 SSD slots, and dual 2.5GbE ports for software, media, and studio tasks.',
+    specs: [
+      '14-core mobile workstation processor',
+      '64GB DDR5 memory (expandable)',
+      'Dual M.2 NVMe Gen4 storage slots',
+      'Dual 2.5GbE Ethernet & USB4 ports',
+    ],
+    warranty: '2-Year Official Warranty',
+    schematic_type: 'compute',
   },
 ];
 
@@ -104,10 +180,14 @@ const CreateProductSchema = z.object({
   sku: z.string().min(2).max(32),
   name: z.string().min(2).max(120),
   category: z.enum(['Networking', 'Storage', 'Peripherals', 'Audio', 'Power', 'Compute']),
-  price: z.number().positive().max(100000),
+  price: z.number().positive().max(1000000),
   stock: z.number().int().min(0).max(100000),
+  tagline: z.string().min(2).max(140).default('Curated tech hardware'),
   summary: z.string().min(4).max(500),
   specs: z.array(z.string().min(1).max(120)).max(8).default([]),
+  warranty: z.string().min(2).max(80).default('1-Year Official Warranty'),
+  image_url: z.string().max(300).optional(),
+  schematic_type: z.enum(['ups', 'compute']).optional(),
 });
 
 function logJson(
@@ -172,18 +252,43 @@ async function initDatabase(): Promise<void> {
         category TEXT NOT NULL,
         price NUMERIC(10, 2) NOT NULL,
         stock INTEGER NOT NULL DEFAULT 0,
+        tagline TEXT NOT NULL DEFAULT '',
         summary TEXT NOT NULL,
         specs JSONB NOT NULL DEFAULT '[]'::jsonb,
+        warranty TEXT NOT NULL DEFAULT '1-Year Official Warranty',
+        image_url TEXT,
+        schematic_type TEXT,
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
+      ALTER TABLE products ADD COLUMN IF NOT EXISTS tagline TEXT NOT NULL DEFAULT '';
+      ALTER TABLE products ADD COLUMN IF NOT EXISTS warranty TEXT NOT NULL DEFAULT '1-Year Official Warranty';
+      ALTER TABLE products ADD COLUMN IF NOT EXISTS image_url TEXT;
+      ALTER TABLE products ADD COLUMN IF NOT EXISTS schematic_type TEXT;
     `);
 
     for (const item of SEED_PRODUCTS) {
       await pool.query(
-        `INSERT INTO products (id, sku, name, category, price, stock, summary, specs)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb)
-         ON CONFLICT (id) DO NOTHING`,
-        [item.id, item.sku, item.name, item.category, item.price, item.stock, item.summary, JSON.stringify(item.specs)]
+        `INSERT INTO products (id, sku, name, category, price, stock, tagline, summary, specs, warranty, image_url, schematic_type)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, $10, $11, $12)
+         ON CONFLICT (id) DO UPDATE SET
+           tagline = COALESCE(NULLIF(products.tagline, ''), EXCLUDED.tagline),
+           warranty = COALESCE(NULLIF(products.warranty, ''), EXCLUDED.warranty),
+           image_url = COALESCE(products.image_url, EXCLUDED.image_url),
+           schematic_type = COALESCE(products.schematic_type, EXCLUDED.schematic_type)`,
+        [
+          item.id,
+          item.sku,
+          item.name,
+          item.category,
+          item.price,
+          item.stock,
+          item.tagline,
+          item.summary,
+          JSON.stringify(item.specs),
+          item.warranty,
+          item.image_url ?? null,
+          item.schematic_type ?? null,
+        ]
       );
     }
 
@@ -268,7 +373,9 @@ app.get('/api/products', async (_req: Request, res: Response) => {
   if (!usingFallback && pool) {
     try {
       const result = await pool.query(
-        'SELECT id, sku, name, category, price::float8 AS price, stock, summary, specs FROM products ORDER BY name ASC'
+        `SELECT id, sku, name, category, price::float8 AS price, stock, tagline, summary, specs,
+                warranty, image_url, schematic_type
+         FROM products ORDER BY name ASC`
       );
       return res.json(result.rows);
     } catch (err) {
@@ -286,7 +393,9 @@ app.get('/api/products/:id', async (req: Request, res: Response) => {
   if (!usingFallback && pool) {
     try {
       const result = await pool.query(
-        'SELECT id, sku, name, category, price::float8 AS price, stock, summary, specs FROM products WHERE id = $1',
+        `SELECT id, sku, name, category, price::float8 AS price, stock, tagline, summary, specs,
+                warranty, image_url, schematic_type
+         FROM products WHERE id = $1`,
         [productId]
       );
       if (result.rows.length === 0) {
@@ -322,9 +431,22 @@ app.post('/api/products', async (req: Request, res: Response) => {
   if (!usingFallback && pool) {
     try {
       await pool.query(
-        `INSERT INTO products (id, sku, name, category, price, stock, summary, specs)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb)`,
-        [product.id, product.sku, product.name, product.category, product.price, product.stock, product.summary, JSON.stringify(product.specs)]
+        `INSERT INTO products (id, sku, name, category, price, stock, tagline, summary, specs, warranty, image_url, schematic_type)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, $10, $11, $12)`,
+        [
+          product.id,
+          product.sku,
+          product.name,
+          product.category,
+          product.price,
+          product.stock,
+          product.tagline,
+          product.summary,
+          JSON.stringify(product.specs),
+          product.warranty,
+          product.image_url ?? null,
+          product.schematic_type ?? null,
+        ]
       );
       return res.status(201).json(product);
     } catch (err) {

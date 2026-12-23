@@ -31,7 +31,7 @@ interface BagDrawerProps {
   onClose: () => void;
   onUpdateQty: (productId: string, delta: number) => void;
   onRemoveItem: (productId: string) => void;
-  onPlaceOrder: (form: CheckoutFormData) => CustomerOrder;
+  onPlaceOrder: (form: CheckoutFormData) => Promise<CustomerOrder>;
   onViewOrders: () => void;
 }
 
@@ -52,6 +52,7 @@ export function BagDrawer({
   const [step, setStep] = useState<'bag' | 'checkout' | 'confirmed'>('bag');
   const [placedOrder, setPlacedOrder] = useState<CustomerOrder | null>(null);
   const [formError, setFormError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   const [customerName, setCustomerName] = useState(defaultProfile?.fullName || '');
   const [customerEmail, setCustomerEmail] = useState(defaultProfile?.email || '');
@@ -88,8 +89,9 @@ export function BagDrawer({
     onClose();
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     if (!customerName.trim() || !customerEmail.trim() || !phone.trim() || !address.trim()) {
       setFormError('Please fill in your name, email, phone number, and delivery address.');
       return;
@@ -99,18 +101,29 @@ export function BagDrawer({
       return;
     }
     setFormError('');
-    const order = onPlaceOrder({
-      customerName: customerName.trim(),
-      customerEmail: customerEmail.trim(),
-      phone: phone.trim(),
-      address: address.trim(),
-      city,
-      pinCode: pinCode.trim(),
-      gstin: gstin.trim() || undefined,
-      paymentMethod,
-    });
-    setPlacedOrder(order);
-    setStep('confirmed');
+    setSubmitting(true);
+    try {
+      const order = await onPlaceOrder({
+        customerName: customerName.trim(),
+        customerEmail: customerEmail.trim(),
+        phone: phone.trim(),
+        address: address.trim(),
+        city,
+        pinCode: pinCode.trim(),
+        gstin: gstin.trim() || undefined,
+        paymentMethod,
+      });
+      setPlacedOrder(order);
+      setStep('confirmed');
+    } catch (err) {
+      setFormError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to place your order right now. Please try again.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -438,20 +451,22 @@ export function BagDrawer({
               <div className="grid grid-cols-3 gap-2">
                 <button
                   type="button"
+                  disabled={submitting}
                   onClick={() => {
                     setFormError('');
                     setStep('bag');
                   }}
-                  className="col-span-1 py-2.5 px-3 text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-md transition-colors"
+                  className="col-span-1 py-2.5 px-3 text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-60 rounded-md transition-colors"
                 >
                   Back
                 </button>
                 <button
                   type="submit"
                   form="checkout-form"
-                  className="col-span-2 py-2.5 px-4 text-sm font-medium text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-md transition-colors tabular-nums"
+                  disabled={submitting}
+                  className="col-span-2 py-2.5 px-4 text-sm font-medium text-white bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-70 rounded-md transition-colors tabular-nums"
                 >
-                  Place Order · {formatINR(subtotal)}
+                  {submitting ? 'Placing order…' : `Place Order · ${formatINR(subtotal)}`}
                 </button>
               </div>
             )}

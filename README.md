@@ -16,7 +16,9 @@ flowchart LR
   Order -->|order.created| MQ[[RabbitMQ<br/>+ Retry & DLQ]]
   MQ --> Worker[notification-service<br/>Python Worker]
   Worker -->|Update CONFIRMED| OrderDB
-  Product & Order & Worker --> Prom[Prometheus + Grafana]
+  Product & Order & Worker --> Prom[Prometheus + Alertmanager]
+  Product & Order & Worker --> Logs[Promtail + Loki]
+  Prom & Logs --> Grafana[Grafana Dashboards & Explore]
   Product & Order & Worker --> Jaeger[Jaeger / OTel]
 ```
 
@@ -34,9 +36,17 @@ Endpoints:
 - Order Service: `http://localhost:8001/ready`
 - Notification Worker Metrics: `http://localhost:8002/metrics`
 - RabbitMQ Management: `http://localhost:15672`
+- RabbitMQ Prometheus Metrics: `http://localhost:15692/metrics`
 - Prometheus: `http://localhost:9090`
-- Grafana: `http://localhost:3000`
+- Alertmanager: `http://localhost:9093`
+- Loki: `http://localhost:3100/ready`
+- Grafana: `http://localhost:3000` (Prometheus, Loki, and Alertmanager pre-provisioned)
 - Jaeger UI: `http://localhost:16686`
+
+Useful Loki LogQL query in Grafana Explore (trace one order across all services):
+```logql
+{service=~"product-service|order-service|notification-service"} | order_id="KK-..."
+```
 
 ## Kubernetes & GitOps (Kind / k3s + Argo CD)
 
