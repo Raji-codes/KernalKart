@@ -1,4 +1,4 @@
-import { Product } from '../types';
+import { CustomerOrder, Product } from '../types';
 
 export const INDIAN_CITIES = [
   'Bengaluru',
@@ -7,9 +7,19 @@ export const INDIAN_CITIES = [
   'Delhi NCR',
   'Pune',
   'Chennai',
+  'Kolkata',
+  'Ahmedabad',
 ] as const;
 
-export const SEED_PRODUCTS: Product[] = [
+export function formatINR(amount: number): string {
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
+export const STORE_PRODUCTS: Product[] = [
   {
     id: 'prod-edge-gateway-x1',
     sku: 'KK-NET-01',
@@ -17,8 +27,16 @@ export const SEED_PRODUCTS: Product[] = [
     category: 'Networking',
     price: 34999,
     stock: 18,
-    summary: 'Fanless CNC aluminum edge router with dual 10GbE SFP+ uplinks and WireGuard hardware acceleration for Indian studios and labs.',
-    specs: ['2x 10GbE SFP+ / 4x 2.5GbE', 'ARM Neoverse 8-Core SoC', 'Dual-power input (BIS certified)'],
+    tagline: 'Fanless dual-10GbE aluminum router',
+    summary:
+      'Engineered in a silent CNC-machined aluminum enclosure with dual 10GbE SFP+ uplinks and built-in VPN acceleration for home offices, studios, and high-speed fiber connections.',
+    specs: [
+      '2x 10GbE SFP+ & 4x 2.5GbE RJ45 ports',
+      'ARM Neoverse 8-core networking processor',
+      'Silent fanless thermal housing',
+      'Dual redundant power input (BIS certified)',
+    ],
+    warranty: '2-Year Official Warranty',
     imageUrl: '/src/assets/images/product_edge_gateway_1798019652451.jpg',
   },
   {
@@ -28,8 +46,16 @@ export const SEED_PRODUCTS: Product[] = [
     category: 'Storage',
     price: 28999,
     stock: 24,
-    summary: 'Four-bay external PCIe 4.0 NVMe enclosure engineered with passive fin cooling for high-speed video and backup workflows.',
-    specs: ['4x M.2 2280 NVMe Bays', 'USB4 40Gbps Host Link', 'Hardware RAID 0/1/5/10'],
+    tagline: '4-bay USB4 external SSD enclosure',
+    summary:
+      'Four-bay PCIe 4.0 NVMe storage enclosure built with passive machined cooling fins for quiet, sustained read/write speeds during 4K/8K editing and daily backups.',
+    specs: [
+      '4x M.2 2280 NVMe bays',
+      'USB4 40Gbps host connectivity',
+      'Hardware RAID 0 / 1 / 5 / 10 support',
+      'Brushed aluminum heatsink chassis',
+    ],
+    warranty: '2-Year Official Warranty',
     imageUrl: '/src/assets/images/product_nvme_array_1798019653817.jpg',
   },
   {
@@ -39,8 +65,16 @@ export const SEED_PRODUCTS: Product[] = [
     category: 'Peripherals',
     price: 16499,
     stock: 32,
-    summary: 'Gasket-mounted 65% mechanical keyboard machined from bead-blasted slate aluminum with QMK/VIA custom firmware.',
-    specs: ['CNC 6063 Aluminum Chassis', 'Hot-swap Tactile Switches', 'Detachable Coiled USB-C'],
+    tagline: 'Gasket-mount 65% aluminum keyboard',
+    summary:
+      'Machined from bead-blasted slate aluminum with smooth factory-lubed tactile switches, sound-dampening gasket mount, and full key remapping support.',
+    specs: [
+      'CNC 6063 anodized aluminum case',
+      'Hot-swappable 5-pin tactile switches',
+      'PBT dye-sub keycaps in slate & charcoal',
+      'Detachable braided coiled USB-C cable',
+    ],
+    warranty: '1-Year Official Warranty',
     imageUrl: '/src/assets/images/product_mech_keyboard_1798019654100.jpg',
   },
   {
@@ -50,8 +84,16 @@ export const SEED_PRODUCTS: Product[] = [
     category: 'Peripherals',
     price: 22999,
     stock: 15,
-    summary: 'Single-cable workstation dock delivering 96W charging, dual 4K60 display output, and UHS-II SD card readers.',
-    specs: ['96W Power Delivery Pass-Through', '2x Thunderbolt / USB4 Ports', 'SD UHS-II + MicroSD Slots'],
+    tagline: 'Single-cable 96W workstation dock',
+    summary:
+      'Streamline your laptop desk setup with one chamfered silver aluminum hub delivering 96W charging, dual 4K60 external displays, and high-speed SD UHS-II card slots.',
+    specs: [
+      '96W USB Power Delivery pass-through',
+      '2x Thunderbolt / USB4 downstream ports',
+      'Dual 4K 60Hz display output',
+      'SD UHS-II & MicroSD card readers',
+    ],
+    warranty: '1-Year Official Warranty',
     imageUrl: '/src/assets/images/product_usb4_dock_1798019653792.jpg',
   },
   {
@@ -61,8 +103,16 @@ export const SEED_PRODUCTS: Product[] = [
     category: 'Networking',
     price: 44999,
     stock: 9,
-    summary: 'Managed 1U rackmount L2/L3 PoE+ switch with 240W total power budget and four 10G SFP+ fiber uplinks.',
-    specs: ['16x 2.5GbE PoE+ (802.3at)', '4x 10G SFP+ Fiber Uplinks', '240W Active Thermal Budget'],
+    tagline: '16-port managed 2.5GbE PoE+ switch',
+    summary:
+      'Compact 1U satin steel managed switch engineered for creators, small studios, and smart homes running Wi-Fi access points, IP cameras, and NAS workstations.',
+    specs: [
+      '16x 2.5GbE PoE+ ports (802.3at)',
+      '4x 10G SFP+ fiber uplinks',
+      '240W total PoE power budget',
+      'Rack ears & desk feet included',
+    ],
+    warranty: '2-Year Official Warranty',
     imageUrl: '/src/assets/images/product_poe_switch_1798019655432.jpg',
   },
   {
@@ -72,8 +122,16 @@ export const SEED_PRODUCTS: Product[] = [
     category: 'Audio',
     price: 24999,
     stock: 21,
-    summary: 'Reference-tuned closed-back wireless headphones with titanium hinges and dual-beamforming boomless microphones.',
-    specs: ['45mm Dynamic Neodymium Drivers', '38h Battery with USB-C Audio', 'Adaptive Hybrid Noise Control'],
+    tagline: 'Reference wireless ANC headphones',
+    summary:
+      'Balanced studio acoustics meet all-day comfort. Brushed titanium hinges, plush memory-foam earcups, adaptive noise cancellation, and 38 hours of battery life.',
+    specs: [
+      '45mm dynamic neodymium drivers',
+      'Up to 38 hours playback + USB-C audio',
+      'Adaptive hybrid noise cancellation',
+      'Dual-beamforming voice isolation mics',
+    ],
+    warranty: '1-Year Official Warranty',
     imageUrl: '/src/assets/images/product_anc_headset_1798019655735.jpg',
   },
   {
@@ -83,8 +141,16 @@ export const SEED_PRODUCTS: Product[] = [
     category: 'Power',
     price: 31999,
     stock: 11,
-    summary: 'Pure sine-wave uninterruptible power supply tuned for 230V Indian grids with SNMP monitoring and auto shutdown hooks.',
-    specs: ['1500VA / 1000W (230V Indian Plugs)', '8x Surge + Battery Outlets', 'NUT & Prometheus Exporter'],
+    tagline: 'Pure sine-wave 230V backup unit',
+    summary:
+      'Keep your workstation, Wi-Fi router, and storage drives safe through power cuts and voltage fluctuations with pure sine-wave backup designed for 230V Indian sockets.',
+    specs: [
+      '1500VA / 1000W pure sine-wave output',
+      '8x Indian surge & battery outlets',
+      'Automatic voltage regulation (230V)',
+      'Front LCD load & runtime display',
+    ],
+    warranty: '2-Year Warranty (1-Year Battery)',
     schematicType: 'ups',
   },
   {
@@ -94,127 +160,37 @@ export const SEED_PRODUCTS: Product[] = [
     category: 'Compute',
     price: 64999,
     stock: 7,
-    summary: 'Compact homelab Kubernetes node prepped for k3s and Proxmox with dual 2.5GbE NICs and ECC memory support.',
-    specs: ['14-Core Mobile Workstation CPU', '64GB DDR5 / Dual M.2 Gen4', 'Dual 2.5GbE + IPMI Console'],
+    tagline: 'Compact 14-core desktop workstation',
+    summary:
+      'Desktop-class performance in a sleek compact footprint featuring 64GB DDR5 memory, dual PCIe 4.0 SSD slots, and dual 2.5GbE ports for software, media, and studio tasks.',
+    specs: [
+      '14-core mobile workstation processor',
+      '64GB DDR5 memory (expandable)',
+      'Dual M.2 NVMe Gen4 storage slots',
+      'Dual 2.5GbE Ethernet & USB4 ports',
+    ],
+    warranty: '2-Year Official Warranty',
     schematicType: 'compute',
   },
 ];
 
-export interface BlueprintSection {
-  id: string;
-  label: string;
-  filePath: string;
-  description: string;
-  code: string;
-}
+// Start clean so customers only see their own placed orders
+export const INITIAL_ORDERS: CustomerOrder[] = [];
 
-export const BLUEPRINT_SECTIONS: BlueprintSection[] = [
+export const STORE_FAQS = [
   {
-    id: 'compose',
-    label: 'Local Stack',
-    filePath: 'docker-compose.yml',
-    description: 'Run all KernalKart microservices, two isolated PostgreSQL instances, RabbitMQ management UI, Prometheus, Grafana, and Jaeger.',
-    code: `# Boot the full event-driven stack locally
-cp .env.example .env
-docker compose up --build -d
-
-# Verify service readiness endpoints
-curl -sf http://localhost:3001/ready | jq
-curl -sf http://localhost:8001/ready | jq
-curl -sf http://localhost:8002/ready | jq
-
-# Dashboards & UIs
-# Storefront:          http://localhost:8080
-# RabbitMQ Management: http://localhost:15672
-# Prometheus:          http://localhost:9090
-# Grafana:             http://localhost:3000
-# Jaeger Tracing:      http://localhost:16686`,
+    question: 'Are prices inclusive of GST?',
+    answer:
+      'Yes. All prices displayed on KernelKart are in Indian Rupees (INR) and include 18% GST. You may optionally enter a GSTIN during checkout to record it on your order summary.',
   },
   {
-    id: 'gitops',
-    label: 'Kind + Argo CD',
-    filePath: 'deploy/argocd/application.yaml',
-    description: 'Provision a local Kind cluster, install Argo CD and NGINX Ingress, and sync all Helm charts automatically with self-healing.',
-    code: `# Create cluster and deploy ingress controller
-kind create cluster --name kernalkart
-kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/kind/deploy.yaml
-
-# Install Argo CD and apply the root GitOps application
-kubectl create namespace argocd
-kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
-kubectl apply -f deploy/argocd/application.yaml
-
-# Trigger HPA autoscaling via k6 load test
-k6 run tests/load-test.js
-kubectl get hpa -n kernalkart -w`,
+    question: 'Which payment method is currently supported?',
+    answer:
+      'Orders are currently placed using Cash on Delivery (pay when your order is delivered). Online payment options are not collected on this site.',
   },
   {
-    id: 'cicd',
-    label: 'DevSecOps CI',
-    filePath: '.github/workflows/order-service.yml',
-    description: 'Path-filtered GitHub Actions rebuild only changed services with Gitleaks secret scanning, Trivy CRITICAL failure gates, and GHCR pushes.',
-    code: `on:
-  push:
-    branches: [main]
-    paths:
-      - 'services/order-service/**'
-      - '.github/workflows/order-service.yml'
-
-jobs:
-  security-build-push:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: gitleaks/gitleaks-action@v2
-      - uses: docker/build-push-action@v6
-        with:
-          context: services/order-service
-          load: true
-          tags: ghcr.io/\${{ github.repository }}/order-service:\${{ github.sha }}
-      - uses: aquasecurity/trivy-action@0.28.0
-        with:
-          image-ref: ghcr.io/\${{ github.repository }}/order-service:\${{ github.sha }}
-          severity: CRITICAL
-          exit-code: '1'`,
-  },
-  {
-    id: 'failure-demo',
-    label: 'Failure Demo',
-    filePath: 'README.md#failure-demo',
-    description: 'Prove asynchronous decoupling by stopping notification-service mid-checkout, verifying zero dropped orders, and watching the queue drain on restart.',
-    code: `# 1. Stop the consumer worker mid-checkout
-docker compose stop notification-service
-
-# 2. Place orders while the worker is offline
-curl -X POST http://localhost:8001/api/orders \\
-  -H "Content-Type: application/json" \\
-  -d '{"product_id":"prod-edge-gateway-x1","quantity":1,"customer_email":"orders@kernalkart.in"}'
-
-# 3. Verify HTTP 201 succeeds with status=PENDING and RabbitMQ holds messages
-curl -s http://localhost:8001/api/orders | jq '.[0] | {id, status, correlation_id}'
-
-# 4. Restart the worker and watch backlog drain -> CONFIRMED
-docker compose start notification-service
-docker compose logs -f notification-service`,
-  },
-  {
-    id: 'postmortem',
-    label: 'Postmortem',
-    filePath: 'README.md#incident-postmortem-template',
-    description: 'Blameless incident postmortem template tailored for queue backlog and DLQ alert investigations.',
-    code: `## Incident Summary
-- Date / Duration: YYYY-MM-DD (HH:MM - HH:MM IST)
-- Severity: SEV-2 (Delayed order confirmations; zero data loss)
-- Triggering Alert: RabbitMQDeadLetterMessages > 0
-
-## Timeline
-- HH:MM — Alert fired via Alertmanager to on-call channel.
-- HH:MM — Confirmed order-service kept accepting checkouts (PENDING).
-- HH:MM — Identified root cause in notification-service worker / downstream SMTP.
-- HH:MM — Restored worker and redrove messages from order.created.dlq.
-
-## Corrective Actions
-- [ ] Add canary synthetic checkout validating PENDING -> CONFIRMED < 10s
-- [ ] Tune HPA target CPU utilization and prefetch_count for burst drains
-- [ ] Automate dead-letter inspection runbook before redrive`,
+    question: 'How is delivery handled?',
+    answer:
+      'Once you place an order, shipping availability and estimated delivery dates are confirmed based on your city and PIN code.',
   },
 ];

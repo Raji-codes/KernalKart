@@ -1,4 +1,11 @@
-export type ProductCategory = 'All' | 'Networking' | 'Storage' | 'Peripherals' | 'Audio' | 'Power' | 'Compute';
+export type ProductCategory =
+  | 'All'
+  | 'Networking'
+  | 'Storage'
+  | 'Peripherals'
+  | 'Audio'
+  | 'Power'
+  | 'Compute';
 
 export interface Product {
   id: string;
@@ -7,110 +14,64 @@ export interface Product {
   category: Exclude<ProductCategory, 'All'>;
   price: number;
   stock: number;
+  tagline: string;
   summary: string;
   specs: string[];
+  warranty: string;
   imageUrl?: string;
   schematicType?: 'ups' | 'compute';
 }
 
-export type OrderStatus = 'PENDING' | 'RETRYING' | 'CONFIRMED' | 'DLQ';
-
-export interface TraceSpan {
-  service: string;
-  operation: string;
-  startOffsetMs: number;
-  durationMs: number;
-  status: 'ok' | 'pending' | 'retrying' | 'error';
-  detail: string;
-}
-
-export interface OrderRecord {
-  id: string;
-  correlationId: string;
-  productId: string;
-  productName: string;
-  sku: string;
+export interface CartItem {
+  product: Product;
   quantity: number;
-  unitPrice: number;
-  totalAmount: number;
-  customerEmail: string;
-  city?: string;
-  paymentMethod?: 'UPI' | 'Card' | 'NetBanking' | 'COD';
-  status: OrderStatus;
-  attempts: number;
-  poison: boolean;
-  createdAt: string;
-  updatedAt: string;
-  confirmedAt?: string;
-  lastError?: string;
-  spans: TraceSpan[];
 }
 
-export interface LogEntry {
-  id: string;
-  timestamp: string;
-  level: 'info' | 'warn' | 'error';
-  service: 'product-service' | 'order-service' | 'notification-service' | 'rabbitmq';
-  correlationId: string;
-  orderId?: string;
-  message: string;
-  meta?: Record<string, string | number | boolean>;
-}
+export type OrderStatus = 'Order Placed' | 'Preparing Dispatch' | 'Shipped' | 'Delivered';
 
-export interface QueueMessage {
-  messageId: string;
-  orderId: string;
-  correlationId: string;
-  productName: string;
-  routingKey: 'order.created' | 'order.created.retry' | 'order.created.dlq';
-  attempts: number;
-  poison: boolean;
-  enqueuedAt: string;
-  nextAttemptAt: number;
-  reason?: string;
-}
+export type PaymentMethod = 'COD';
 
-export interface ServiceHealth {
-  id: 'product-service' | 'order-service' | 'notification-service' | 'postgres' | 'rabbitmq';
+export interface OrderItem {
+  productId: string;
+  sku: string;
   name: string;
-  runtime: string;
-  endpoint: string;
-  liveness: 'UP' | 'DOWN';
-  readiness: 'READY' | 'DEGRADED' | 'NOT_READY';
-  mode: 'LIVE_API' | 'STANDALONE';
-  replicas: string;
-  p95LatencyMs: number;
-  rps: number;
-  errorRatePct: number;
-  cpuPct: number;
-  memoryMb: number;
+  unitPrice: number;
+  quantity: number;
+  imageUrl?: string;
+  schematicType?: 'ups' | 'compute';
 }
 
-export interface FlowPacket {
+export interface CustomerOrder {
   id: string;
-  stage: 'product' | 'order' | 'queue' | 'worker' | 'dlq';
-  label: string;
-  createdAt: number;
+  createdAt: string;
+  status: OrderStatus;
+  customerName: string;
+  customerEmail: string;
+  phone: string;
+  address: string;
+  city: string;
+  pinCode: string;
+  gstin?: string;
+  paymentMethod: PaymentMethod;
+  items: OrderItem[];
+  subtotal: number;
+  shippingFee: number;
+  totalAmount: number;
+  dispatchHub: string;
+  estimatedDelivery: string;
 }
 
-export type ActiveTab = 'storefront' | 'orders' | 'health' | 'blueprints';
+export type ActivePage = 'home' | 'shop' | 'categories' | 'orders' | 'account' | 'admin';
 
-export interface PlatformSnapshot {
-  orders: OrderRecord[];
-  mainQueue: QueueMessage[];
-  retryQueue: QueueMessage[];
-  dlq: QueueMessage[];
-  logs: LogEntry[];
-  workerRunning: boolean;
-  apiMode: 'LIVE_API' | 'STANDALONE';
-  metrics: {
-    requestsTotal: number;
-    errorsTotal: number;
-    ordersPlacedTotal: number;
-    ordersConfirmedTotal: number;
-    notificationsAckedTotal: number;
-    dlqMessagesTotal: number;
-    latencySamplesMs: number[];
-  };
-  packets: FlowPacket[];
+export type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'name-asc' | 'stock-desc';
+
+export interface CustomerProfile {
+  fullName: string;
+  email: string;
+  phone: string;
+  defaultCity: string;
+  defaultPinCode: string;
+  defaultAddress: string;
+  defaultPayment: PaymentMethod;
+  gstin: string;
 }
