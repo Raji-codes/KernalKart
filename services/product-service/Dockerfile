@@ -9,7 +9,7 @@ RUN npm run build
 # Stage 2: Minimal non-root runtime
 FROM node:22-alpine AS runtime
 ENV NODE_ENV=production
-RUN apk upgrade --no-cache && addgroup -S appgroup && adduser -S appuser -G appgroup
+RUN apk upgrade --no-cache && addgroup -S -g 10001 appgroup && adduser -S -u 10001 -G appgroup appuser
 WORKDIR /app
 COPY package.json ./
 RUN npm install --omit=dev --no-audit --no-fund \
@@ -17,7 +17,7 @@ RUN npm install --omit=dev --no-audit --no-fund \
             /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg \
             /root/.npm
 COPY --from=builder /app/dist ./dist
-USER appuser
+USER 10001
 EXPOSE 3001
 HEALTHCHECK --interval=15s --timeout=3s --start-period=5s --retries=3 \
   CMD wget -qO- http://127.0.0.1:3001/health || exit 1
