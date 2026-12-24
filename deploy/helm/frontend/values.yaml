@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  repository: ghcr.io/your-org/kernalkart/frontend
+  repository: ghcr.io/raji-codes/kernalkart/frontend
   tag: latest
   pullPolicy: IfNotPresent
 

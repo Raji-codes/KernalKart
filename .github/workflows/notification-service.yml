@@ -19,7 +19,7 @@ permissions:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}/notification-service
+  IMAGE_NAME: raji-codes/kernalkart/notification-service
 
 jobs:
   secret-scan:

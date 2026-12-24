@@ -19,7 +19,7 @@ permissions:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}/order-service
+  IMAGE_NAME: raji-codes/kernalkart/order-service
 
 jobs:
   secret-scan:

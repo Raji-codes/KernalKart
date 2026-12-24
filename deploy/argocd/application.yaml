@@ -1,6 +1,6 @@
 # Sync waves ensure infrastructure (PostgreSQL + RabbitMQ) starts before
 # application services, and NGINX Ingress applies once services exist.
-# Replace `https://github.com/your-org/kernalkart.git` with your real GitHub repository URL.
+# Replace `https://github.com/Raji-codes/KernalKart.git` with your real GitHub repository URL.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -11,7 +11,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/your-org/kernalkart.git
+    repoURL: https://github.com/Raji-codes/KernalKart.git
     targetRevision: main
     path: deploy/infra
   destination:
@@ -34,7 +34,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/your-org/kernalkart.git
+    repoURL: https://github.com/Raji-codes/KernalKart.git
     targetRevision: main
     path: deploy/helm/product-service
     helm:
@@ -59,7 +59,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/your-org/kernalkart.git
+    repoURL: https://github.com/Raji-codes/KernalKart.git
     targetRevision: main
     path: deploy/helm/order-service
     helm:
@@ -84,7 +84,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/your-org/kernalkart.git
+    repoURL: https://github.com/Raji-codes/KernalKart.git
     targetRevision: main
     path: deploy/helm/notification-service
     helm:
@@ -109,7 +109,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/your-org/kernalkart.git
+    repoURL: https://github.com/Raji-codes/KernalKart.git
     targetRevision: main
     path: deploy/helm/frontend
     helm:
@@ -134,7 +134,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/your-org/kernalkart.git
+    repoURL: https://github.com/Raji-codes/KernalKart.git
     targetRevision: main
     path: deploy/ingress
   destination:
