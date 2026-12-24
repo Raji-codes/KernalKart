@@ -51,15 +51,48 @@ Useful Loki LogQL query in Grafana Explore (trace one order across all services)
 ## Kubernetes & GitOps (Kind / k3s + Argo CD)
 
 ```bash
-kind create cluster --name kernalkart
+# 1. Create Kind cluster exposing ports 80/443 for Ingress
+kind create cluster --config deploy/kind/kind-config.yaml
+
+# 2. Install NGINX Ingress Controller & Argo CD
 kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/kind/deploy.yaml
+kubectl wait --namespace ingress-nginx --for=condition=ready pod --selector=app.kubernetes.io/component=controller --timeout=120s
 
 kubectl create namespace argocd
 kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
-kubectl apply -f deploy/argocd/application.yaml
-kubectl apply -f deploy/ingress/nginx-ingress.yaml
 
-# Trigger HPA autoscaling
+# 3. Create namespace & runtime secrets (never committed to git)
+kubectl create namespace kernalkart
+
+kubectl create secret generic product-db-secret -n kernalkart \
+  --from-literal=POSTGRES_USER=<PRODUCT_DB_USER> \
+  --from-literal=POSTGRES_PASSWORD=<PRODUCT_DB_PASSWORD>
+
+kubectl create secret generic order-db-secret -n kernalkart \
+  --from-literal=POSTGRES_USER=<ORDER_DB_USER> \
+  --from-literal=POSTGRES_PASSWORD=<ORDER_DB_PASSWORD>
+
+kubectl create secret generic rabbitmq-secret -n kernalkart \
+  --from-literal=RABBITMQ_DEFAULT_USER=<RABBITMQ_USER> \
+  --from-literal=RABBITMQ_DEFAULT_PASS=<RABBITMQ_PASSWORD>
+
+kubectl create secret generic product-service-secret -n kernalkart \
+  --from-literal=DATABASE_URL="postgresql://<PRODUCT_DB_USER>:<PRODUCT_DB_PASSWORD>@product-db:5432/products"
+
+kubectl create secret generic order-service-secret -n kernalkart \
+  --from-literal=DATABASE_URL="postgresql://<ORDER_DB_USER>:<ORDER_DB_PASSWORD>@order-db:5432/orders" \
+  --from-literal=RABBITMQ_URL="amqp://<RABBITMQ_USER>:<RABBITMQ_PASSWORD>@rabbitmq:5672/"
+
+kubectl create secret generic notification-service-secret -n kernalkart \
+  --from-literal=DATABASE_URL="postgresql://<ORDER_DB_USER>:<ORDER_DB_PASSWORD>@order-db:5432/orders" \
+  --from-literal=RABBITMQ_URL="amqp://<RABBITMQ_USER>:<RABBITMQ_PASSWORD>@rabbitmq:5672/"
+
+# 4. Update repoURL in deploy/argocd/application.yaml & image.repository in deploy/helm/*/values.yaml
+#    to your GitHub repo / GHCR images, then apply Argo CD Applications:
+kubectl apply -f deploy/argocd/application.yaml
+
+# 5. Check rollout & test HPA autoscaling (requires metrics-server installed in Kind)
+kubectl get pods,svc,ingress -n kernalkart
 k6 run tests/load-test.js
 kubectl get hpa -n kernalkart -w
 ```

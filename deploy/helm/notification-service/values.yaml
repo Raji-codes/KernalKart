@@ -13,6 +13,9 @@ config:
   PORT: "8002"
   MAX_RETRIES: "3"
 
+# Pre-created via kubectl/External Secrets/Sealed Secrets so GitOps never stores plaintext credentials
+existingSecret: "notification-service-secret"
+
 secrets:
   DATABASE_URL: ""
   RABBITMQ_URL: ""

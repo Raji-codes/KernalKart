@@ -1,14 +1,44 @@
+# Sync waves ensure infrastructure (PostgreSQL + RabbitMQ) starts before
+# application services, and NGINX Ingress applies once services exist.
+# Replace `https://github.com/your-org/kernalkart.git` with your real GitHub repository URL.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: kernalkart-platform
+  name: kernalkart-infra
   namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/your-org/kernalkart.git
+    targetRevision: main
+    path: deploy/infra
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kernalkart
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kernalkart-product-service
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
 spec:
   project: default
   source:
     repoURL: https://github.com/your-org/kernalkart.git
     targetRevision: main
     path: deploy/helm/product-service
+    helm:
+      releaseName: product-service
   destination:
     server: https://kubernetes.default.svc
     namespace: kernalkart
@@ -24,12 +54,16 @@ kind: Application
 metadata:
   name: kernalkart-order-service
   namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
 spec:
   project: default
   source:
     repoURL: https://github.com/your-org/kernalkart.git
     targetRevision: main
     path: deploy/helm/order-service
+    helm:
+      releaseName: order-service
   destination:
     server: https://kubernetes.default.svc
     namespace: kernalkart
@@ -45,12 +79,16 @@ kind: Application
 metadata:
   name: kernalkart-notification-service
   namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
 spec:
   project: default
   source:
     repoURL: https://github.com/your-org/kernalkart.git
     targetRevision: main
     path: deploy/helm/notification-service
+    helm:
+      releaseName: notification-service
   destination:
     server: https://kubernetes.default.svc
     namespace: kernalkart
@@ -66,12 +104,39 @@ kind: Application
 metadata:
   name: kernalkart-frontend
   namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
 spec:
   project: default
   source:
     repoURL: https://github.com/your-org/kernalkart.git
     targetRevision: main
     path: deploy/helm/frontend
+    helm:
+      releaseName: frontend
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kernalkart
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kernalkart-ingress
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/your-org/kernalkart.git
+    targetRevision: main
+    path: deploy/ingress
   destination:
     server: https://kubernetes.default.svc
     namespace: kernalkart

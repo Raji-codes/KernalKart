@@ -13,7 +13,9 @@ config:
   PORT: "3001"
   CORS_ORIGINS: "https://kernalkart.in"
 
-# Populate real values via External Secrets / Sealed Secrets in production
+# Pre-created via kubectl/External Secrets/Sealed Secrets so GitOps never stores plaintext credentials
+existingSecret: "product-service-secret"
+
 secrets:
   DATABASE_URL: ""
 

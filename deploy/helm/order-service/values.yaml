@@ -13,6 +13,9 @@ config:
   PRODUCT_SERVICE_URL: "http://product-service:3001"
   CORS_ORIGINS: "https://kernalkart.in"
 
+# Pre-created via kubectl/External Secrets/Sealed Secrets so GitOps never stores plaintext credentials
+existingSecret: "order-service-secret"
+
 secrets:
   DATABASE_URL: ""
   RABBITMQ_URL: ""

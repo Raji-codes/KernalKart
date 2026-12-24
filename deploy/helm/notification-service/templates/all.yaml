@@ -32,7 +32,7 @@ spec:
             - configMapRef:
                 name: {{ .Release.Name }}-config
             - secretRef:
-                name: {{ .Release.Name }}-secret
+                name: {{ .Values.existingSecret | default (printf "%s-secret" .Release.Name) }}
           livenessProbe:
             httpGet:
               path: {{ .Values.probes.livenessPath }}
@@ -75,6 +75,7 @@ data:
   {{ $key }}: {{ $val | quote }}
   {{- end }}
 ---
+{{- if not .Values.existingSecret }}
 apiVersion: v1
 kind: Secret
 metadata:
@@ -83,6 +84,7 @@ type: Opaque
 stringData:
   DATABASE_URL: {{ .Values.secrets.DATABASE_URL | quote }}
   RABBITMQ_URL: {{ .Values.secrets.RABBITMQ_URL | quote }}
+{{- end }}
 ---
 {{- if .Values.autoscaling.enabled }}
 apiVersion: autoscaling/v2
