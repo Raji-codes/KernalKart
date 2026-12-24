@@ -9,7 +9,7 @@ RUN npm run build
 # Stage 2: Minimal non-root runtime
 FROM node:22-alpine AS runtime
 ENV NODE_ENV=production
-RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+RUN apk upgrade --no-cache && addgroup -S appgroup && adduser -S appuser -G appgroup
 WORKDIR /app
 COPY package.json ./
 RUN npm install --omit=dev --no-audit --no-fund
