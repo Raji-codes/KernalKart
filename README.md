@@ -1,7 +1,23 @@
 # KernalKart
 
-Cloud-native, event-driven microservices e-commerce platform built to demonstrate resilient async processing, DevSecOps CI/CD pipelines, Kubernetes GitOps with Argo CD, and full-stack observability.
-The React storefront intentionally stays minimal and runs standalone in preview mode when backend containers are offline.
+[![CI/CD product-service](https://github.com/Raji-codes/KernalKart/actions/workflows/product-service.yml/badge.svg)](https://github.com/Raji-codes/KernalKart/actions/workflows/product-service.yml)
+[![CI/CD order-service](https://github.com/Raji-codes/KernalKart/actions/workflows/order-service.yml/badge.svg)](https://github.com/Raji-codes/KernalKart/actions/workflows/order-service.yml)
+[![CI/CD notification-service](https://github.com/Raji-codes/KernalKart/actions/workflows/notification-service.yml/badge.svg)](https://github.com/Raji-codes/KernalKart/actions/workflows/notification-service.yml)
+[![CI/CD frontend](https://github.com/Raji-codes/KernalKart/actions/workflows/frontend.yml/badge.svg)](https://github.com/Raji-codes/KernalKart/actions/workflows/frontend.yml)
+
+Cloud-native, event-driven microservices e-commerce platform built to demonstrate resilient async order processing, DevSecOps CI/CD pipelines, Kubernetes GitOps with Argo CD, and full-stack observability.
+The React storefront stays strictly consumer-facing and runs standalone in preview mode when backend services are offline.
+
+## Verified Status
+
+| Area | Status | Evidence |
+| --- | --- | --- |
+| **CI/CD Pipelines (GHCR)** | 4 / 4 passing | Gitleaks secret scan + strict Trivy (`CRITICAL`, `exit-code: '1'`) + image push to `ghcr.io/raji-codes/kernalkart/*` |
+| **Docker Compose Observability** | 13 / 13 containers healthy | Prometheus, Alertmanager, Loki, Promtail, Grafana, Jaeger, RabbitMQ metrics + app services |
+| **Argo CD GitOps (Kind)** | 6 / 6 `Synced` / `Healthy` | Sync-wave ordering: infra (`-1`) → microservices & frontend (`0`) → NGINX Ingress (`1`) |
+| **Kubernetes Workloads** | 11 / 11 pods `1/1 Running` | Non-root UID/GID `10001`, `readOnlyRootFilesystem: true`, dropped Linux capabilities |
+| **Autoscaling (HPA)** | 4 / 4 reporting live CPU | `metrics-server` active (`frontend` 2%, `notification-service` 1%, `order-service` 2%, `product-service` 9%) |
+| **End-to-End Async Order Flow** | Verified (~205 ms handoff) | Order `KK-DD0A55` (`corr-46a2aac6`): `POST /api/orders` (`201`, `296 ms`) → RabbitMQ → `notification-service` (`CONFIRMED`, `181 ms`) |
 
 ## Architecture
 
@@ -21,6 +37,22 @@ flowchart LR
   Prom & Logs --> Grafana[Grafana Dashboards & Explore]
   Product & Order & Worker --> Jaeger[Jaeger / OTel]
 ```
+
+## Documentation
+
+- **[`docs/VERIFICATION.md`](docs/VERIFICATION.md)** — Real command outputs from Kind, Argo CD, HPAs, RabbitMQ, and the `KK-DD0A55` end-to-end order trace.
+- **[`docs/SECURITY.md`](docs/SECURITY.md)** — CI/CD security gates (Gitleaks, Trivy), container hardening, GitOps secret handling, and server-side checkout integrity.
+- **[`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md)** — Real issues encountered during CI/CD and Kubernetes deployment, with root causes and fixes.
+
+## Screenshots
+
+Add your captured screenshots to `docs/images/` using these filenames to render them here automatically:
+
+- `docs/images/ci-cd-green.png` — GitHub Actions showing all 4 workflows passing
+- `docs/images/argocd-healthy.png` — Argo CD UI showing all 6 applications `Synced` and `Healthy`
+- `docs/images/k8s-pods-hpa.png` — Terminal output of `kubectl get pods` and `kubectl get hpa`
+- `docs/images/storefront.png` — Storefront running at `http://localhost`
+- `docs/images/observability.png` — Grafana / Prometheus / RabbitMQ monitoring view
 
 ## Quick Start (Docker Compose)
 
@@ -45,21 +77,26 @@ Endpoints:
 
 Useful Loki LogQL query in Grafana Explore (trace one order across all services):
 ```logql
-{service=~"product-service|order-service|notification-service"} | order_id="KK-..."
+{service=~"product-service|order-service|notification-service"} | order_id="KK-DD0A55"
 ```
 
-## Kubernetes & GitOps (Kind / k3s + Argo CD)
+## Kubernetes & GitOps (Kind + Argo CD)
 
 ```bash
 # 1. Create Kind cluster exposing ports 80/443 for Ingress
 kind create cluster --config deploy/kind/kind-config.yaml
 
-# 2. Install NGINX Ingress Controller & Argo CD
+# 2. Install NGINX Ingress Controller, Argo CD, and metrics-server
 kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/kind/deploy.yaml
 kubectl wait --namespace ingress-nginx --for=condition=ready pod --selector=app.kubernetes.io/component=controller --timeout=120s
 
 kubectl create namespace argocd
 kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+kubectl wait --namespace argocd --for=condition=available deployment --all --timeout=180s
+
+kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+kubectl patch deployment metrics-server -n kube-system --type='json' \
+  -p='[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]'
 
 # 3. Create namespace & runtime secrets (never committed to git)
 kubectl create namespace kernalkart
@@ -87,15 +124,16 @@ kubectl create secret generic notification-service-secret -n kernalkart \
   --from-literal=DATABASE_URL="postgresql://<ORDER_DB_USER>:<ORDER_DB_PASSWORD>@order-db:5432/orders" \
   --from-literal=RABBITMQ_URL="amqp://<RABBITMQ_USER>:<RABBITMQ_PASSWORD>@rabbitmq:5672/"
 
-# 4. Update repoURL in deploy/argocd/application.yaml & image.repository in deploy/helm/*/values.yaml
-#    to your GitHub repo / GHCR images, then apply Argo CD Applications:
+# 4. Deploy via Argo CD (make sure your GHCR packages are Public or add imagePullSecrets)
 kubectl apply -f deploy/argocd/application.yaml
 
-# 5. Check rollout & test HPA autoscaling (requires metrics-server installed in Kind)
-kubectl get pods,svc,ingress -n kernalkart
-k6 run tests/load-test.js
-kubectl get hpa -n kernalkart -w
+# 5. Verify rollout & autoscaling
+kubectl get applications -n argocd
+kubectl get pods -n kernalkart
+kubectl get hpa -n kernalkart
 ```
+
+Storefront is served at `http://localhost` via NGINX Ingress (no `hosts` file edit required).
 
 ## Failure Demo (Resilience Walkthrough)
 
