@@ -49,6 +49,20 @@ order-service-hpa          Deployment/order-service          cpu: 2%/65%   2    
 product-service-hpa        Deployment/product-service        cpu: 9%/65%   2         8         2          28m
 ```
 
+Live autoscaling verified (`product-service-hpa` under sustained `GET /api/products` load, screenshot at [`docs/images/hpa-autoscaling.png`](images/hpa-autoscaling.png)):
+
+```text
+product-service-hpa   Deployment/product-service   cpu: 11%/65%   2   8   2
+product-service-hpa   Deployment/product-service   cpu: 172%/65%  2   8   2
+product-service-hpa   Deployment/product-service   cpu: 458%/65%  2   8   2
+product-service-hpa   Deployment/product-service   cpu: 405%/65%  2   8   4
+product-service-hpa   Deployment/product-service   cpu: 442%/65%  2   8   8
+product-service-hpa   Deployment/product-service   cpu: 241%/65%  2   8   8
+product-service-hpa   Deployment/product-service   cpu: 159%/65%  2   8   8
+```
+
+`REPLICAS` scaled automatically from `2 → 4 → 8` (`MAXPODS`) as CPU surged to `458%/65%`, then stabilized down to `159%/65%` once all 8 pods shared the load.
+
 ## 4. RabbitMQ Plugins & Broker Connections
 
 RabbitMQ started with `rabbitmq_management` and `rabbitmq_prometheus` enabled (listeners on `5672`, `15672`, `15692`) and accepted authenticated AMQP connections from all 4 backend pods (`2 × order-service`, `2 × notification-service`).

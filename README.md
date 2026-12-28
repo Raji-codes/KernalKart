@@ -16,7 +16,7 @@ The React storefront stays strictly consumer-facing and runs standalone in previ
 | **Docker Compose Observability** | 13 / 13 containers healthy | Prometheus, Alertmanager, Loki, Promtail, Grafana, Jaeger, RabbitMQ metrics + app services |
 | **Argo CD GitOps (Kind)** | 6 / 6 `Synced` / `Healthy` | Sync-wave ordering: infra (`-1`) → microservices & frontend (`0`) → NGINX Ingress (`1`) |
 | **Kubernetes Workloads** | 11 / 11 pods `1/1 Running` | Non-root UID/GID `10001`, `readOnlyRootFilesystem: true`, dropped Linux capabilities |
-| **Autoscaling (HPA)** | 4 / 4 reporting live CPU | `metrics-server` active (`frontend` 2%, `notification-service` 1%, `order-service` 2%, `product-service` 9%) |
+| **Autoscaling (HPA)** | Verified (`2 → 4 → 8` pods) | `metrics-server` active; `product-service-hpa` scaled from `2` to `8` (`MAXPODS`) at `458%/65%` CPU and stabilized at `159%/65%` |
 | **End-to-End Async Order Flow** | Verified (~205 ms handoff) | Order `KK-DD0A55` (`corr-46a2aac6`): `POST /api/orders` (`201`, `296 ms`) → RabbitMQ → `notification-service` (`CONFIRMED`, `181 ms`) |
 
 ## Architecture
@@ -61,6 +61,10 @@ flowchart LR
 ### Kubernetes Pods & Horizontal Pod Autoscalers (`11/11 Running`, live CPU metrics)
 
 ![Kubernetes Pods and HPAs](docs/images/k8s-pods-hpa.png)
+
+### Live HPA Autoscaling Under Load (`product-service`: `2 → 4 → 8` replicas)
+
+![Live HPA Autoscaling](docs/images/hpa-autoscaling.png)
 
 ### CI/CD Pipelines — All 4 Workflows Passing (Gitleaks + Strict Trivy `CRITICAL` + GHCR)
 
