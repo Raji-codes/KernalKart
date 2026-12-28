@@ -46,13 +46,28 @@ flowchart LR
 
 ## Screenshots
 
-Add your captured screenshots to `docs/images/` using these filenames to render them here automatically:
+### Storefront — Home, Categories & Confirmed Orders
 
-- `docs/images/ci-cd-green.png` — GitHub Actions showing all 4 workflows passing
+![KernelKart Storefront Home](docs/images/storefront.png)
+
+![KernelKart Categories](docs/images/storefront-categories.png)
+
+![KernelKart Confirmed Orders](docs/images/orders-confirmed.png)
+
+### Kubernetes Pods & Horizontal Pod Autoscalers (`11/11 Running`, live CPU metrics)
+
+![Kubernetes Pods and HPAs](docs/images/k8s-pods-hpa.png)
+
+### CI/CD Pipelines — All 4 Workflows Passing (Gitleaks + Strict Trivy `CRITICAL` + GHCR)
+
+![CI/CD product-service](docs/images/ci-cd-product-service.png)
+![CI/CD order-service](docs/images/ci-cd-order-service.png)
+![CI/CD notification-service](docs/images/ci-cd-notification-service.png)
+![CI/CD frontend](docs/images/ci-cd-frontend.png)
+
+Remaining screenshots to drop into `docs/images/`:
 - `docs/images/argocd-healthy.png` — Argo CD UI showing all 6 applications `Synced` and `Healthy`
-- `docs/images/k8s-pods-hpa.png` — Terminal output of `kubectl get pods` and `kubectl get hpa`
-- `docs/images/storefront.png` — Storefront running at `http://localhost`
-- `docs/images/observability.png` — Grafana / Prometheus / RabbitMQ monitoring view
+- `docs/images/observability.png` — Grafana / Prometheus / RabbitMQ monitoring view *(optional)*
 
 ## Quick Start (Docker Compose)
 
