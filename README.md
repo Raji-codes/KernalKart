@@ -54,6 +54,10 @@ flowchart LR
 
 ![KernelKart Confirmed Orders](docs/images/orders-confirmed.png)
 
+### Argo CD GitOps — All 6 Applications `Synced` & `Healthy`
+
+![Argo CD 6/6 Synced and Healthy](docs/images/argocd-healthy.png)
+
 ### Kubernetes Pods & Horizontal Pod Autoscalers (`11/11 Running`, live CPU metrics)
 
 ![Kubernetes Pods and HPAs](docs/images/k8s-pods-hpa.png)
@@ -64,10 +68,6 @@ flowchart LR
 ![CI/CD order-service](docs/images/ci-cd-order-service.png)
 ![CI/CD notification-service](docs/images/ci-cd-notification-service.png)
 ![CI/CD frontend](docs/images/ci-cd-frontend.png)
-
-Remaining screenshots to drop into `docs/images/`:
-- `docs/images/argocd-healthy.png` — Argo CD UI showing all 6 applications `Synced` and `Healthy`
-- `docs/images/observability.png` — Grafana / Prometheus / RabbitMQ monitoring view *(optional)*
 
 ## Quick Start (Docker Compose)
 
