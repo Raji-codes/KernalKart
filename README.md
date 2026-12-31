@@ -73,6 +73,10 @@ flowchart LR
 ![CI/CD notification-service](docs/images/ci-cd-notification-service.png)
 ![CI/CD frontend](docs/images/ci-cd-frontend.png)
 
+### RabbitMQ Event Broker — Durable Queues, Retry & DLQ (`order.created`, `order.created.retry`, `order.created.dlq`)
+
+![RabbitMQ Queues in Kind](docs/images/rabbitmq-queues.png)
+
 ## Quick Start (Docker Compose)
 
 ```bash
